@@ -246,6 +246,11 @@
                     "hidden": true,
                     "description": "NA"
                 },
+                "modules_testdata_base_path": {
+                    "type": "string",
+                    "description": "Base path / URL for data used in the modules",
+                    "hidden": true
+                },
                 "config_profile_description": {
                     "type": "string",
                     "hidden": true,

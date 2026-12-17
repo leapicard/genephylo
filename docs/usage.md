@@ -6,58 +6,90 @@
 
 ## Introduction
 
-<!-- TODO nf-core: Add documentation about anything specific to running your pipeline. For general topics, please point to (and add to) the main nf-core website. -->
+nf-core/genephylo takes one seed sequence per gene of interest, finds its homologs in a BLAST database, assigns each homolog to a species, and builds a codon-aware alignment and a maximum-likelihood tree of the gene's orthogroup.
+
+A run needs three inputs:
+
+1. a [samplesheet](#samplesheet-input) with one seed sequence per gene;
+2. a [BLAST database](#blast-database) to search, downloaded, built or already on disk;
+3. a [species tree](#species-tree) whose leaves are the species codes the pipeline gives to the sequences.
 
 ## Samplesheet input
 
-You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row as shown in the examples below.
+The samplesheet is a comma-separated file with a header row and one row per gene (not per sample). Use this parameter to specify its location:
 
 ```bash
 --input '[path to samplesheet file]'
 ```
 
-### Multiple runs of the same sample
-
-The `sample` identifiers have to be the same when you have re-sequenced the same sample more than once e.g. to increase sequencing depth. The pipeline will concatenate the raw reads before performing any downstream analysis. Below is an example for the same sample sequenced across 3 lanes:
-
 ```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L003_R1_001.fastq.gz,AEG588A1_S1_L003_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L004_R1_001.fastq.gz,AEG588A1_S1_L004_R2_001.fastq.gz
+id,fastafile
+TSTG1,TSTG1_nt.fasta
+TSTG2,TSTG2_nt.fasta
 ```
 
-### Full samplesheet
-
-The pipeline will auto-detect whether a sample is single- or paired-end using the information provided in the samplesheet. The samplesheet can have as many columns as you desire, however, there is a strict requirement for the first 3 columns to match those defined in the table below.
-
-A final samplesheet file consisting of both single- and paired-end data may look something like the one below. This is for 6 samples, where `TREATMENT_REP3` has been sequenced twice.
-
-```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP2,AEG588A2_S2_L002_R1_001.fastq.gz,AEG588A2_S2_L002_R2_001.fastq.gz
-CONTROL_REP3,AEG588A3_S3_L002_R1_001.fastq.gz,AEG588A3_S3_L002_R2_001.fastq.gz
-TREATMENT_REP1,AEG588A4_S4_L003_R1_001.fastq.gz,
-TREATMENT_REP2,AEG588A5_S5_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L004_R1_001.fastq.gz,
-```
-
-| Column    | Description                                                                                                                                                                            |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sample`  | Custom sample name. This entry will be identical for multiple sequencing libraries/runs from the same sample. Spaces in sample names are automatically converted to underscores (`_`). |
-| `fastq_1` | Full path to FastQ file for Illumina short reads 1. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
-| `fastq_2` | Full path to FastQ file for Illumina short reads 2. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
+| Column      | Description                                                                                                                                                                                                                 |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`        | Gene name, without spaces. It names all the output files of that gene, and is used to find the seed gene's orthogroup in the reconciled tree.                                                                               |
+| `fastafile` | FASTA file (`.fa`, `.fas` or `.fasta`) with the gene's seed sequence: a nucleotide coding sequence with `--blast_type nt` (searched with `blastn`), or a protein sequence with `--blast_type aa` (searched with `tblastn`). |
 
 An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline.
+
+## BLAST database
+
+`--blastdb_option` selects where the database comes from:
+
+| `--blastdb_option` | Database                                                                                                                                                                                                                                                                               |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `update` (default) | A pre-formatted NCBI database, downloaded at runtime. Set its name with `--blastdb_update` (default `core_nt`).                                                                                                                                                                        |
+| `build`            | A custom database built from your own sequences: `--blastdb_build` is a nucleotide FASTA file, and `--blastdb_buildmap` maps each sequence id to its NCBI taxid (two columns, `accession taxid`, as for `makeblastdb -taxid_map`). Sequence ids must match those in the FASTA headers. |
+| `current`          | An existing nucleotide database, given as the folder that contains it with `--blastdb_dir`. The database must carry taxids.                                                                                                                                                            |
+
+The search itself is tuned with `--blast_identity`, `--blast_coverage`, `--blast_evalue` and `--blast_hits`, and can be restricted to some taxa with `--blast_taxids`. See the [parameter documentation](https://nf-co.re/genephylo/parameters) for details.
+
+### Species names
+
+Each BLAST hit is renamed `SPECIES|GENE|ACCESSION`, where `SPECIES` is a code built from the scientific name of the hit's taxid (see [Species tree](#species-tree)). The scientific names come from one of two sources:
+
+- **NCBI's BLAST taxonomy files (`taxdb`), the default.** They must sit next to the database. The pipeline downloads them at runtime: with the database for `update`, and separately for `build`, or for `current` when the database folder does not already contain `taxdb.btd` and `taxdb.bti`. To avoid the download, for example on compute nodes without internet access or to keep the same taxonomy across runs, download [`taxdb.tar.gz`](https://ftp.ncbi.nlm.nih.gov/blast/db/taxdb.tar.gz), extract it into a folder and pass that folder with `--blastdb_taxdb`.
+- **A table of names, with `--blastdb_taxnames`.** A two-column, tab-separated file of taxid and scientific name. `taxdb` is then not used at all. This suits custom databases (`build`), where the taxids of `--blastdb_buildmap` are known:
+
+  ```tsv title="taxid_names.tsv"
+  9606	Homo sapiens
+  9615	Canis lupus familiaris
+  ```
+
+A taxid without a scientific name keeps its taxid as species code, and its sequences will then not match the species tree.
+
+> [!NOTE]
+> With `-profile conda`, downloading NCBI databases or `taxdb` (`update`, and `build` without `--blastdb_taxnames`) needs `curl` installed on the system, in `/usr/bin` or `/usr/local/bin`: NCBI's `update_blastdb.pl` does not use the `curl` of the conda environment. Container profiles are not affected.
+
+## Species tree
+
+`--species_tree` is a rooted species tree in Newick format, used by Treerecs to reconcile each gene tree and find the seed gene's orthogroup. Its leaf names must be the species codes the pipeline builds from the scientific names:
+
+| Scientific name                        | Code                                        | Example                               |
+| -------------------------------------- | ------------------------------------------- | ------------------------------------- |
+| two words                              | first 3 letters of each                     | _Homo sapiens_ → `HOMSAP`             |
+| three words                            | first 3, 2 and 1 letters                    | _Canis lupus familiaris_ → `CANLUF`   |
+| hybrids (`x` between two parent names) | first 2 letters and 1 letter of each parent | _Bos taurus x Bos indicus_ → `BOTBOI` |
+| other                                  | first 6 letters of the name, without spaces |                                       |
+
+Two different names that give the same code get a numeric suffix (`HOMSAP1`). The codes given in a run are listed in `initial/<gene>_speciescodes.txt`; check them against the leaves of the species tree.
 
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:
 
 ```bash
-nextflow run nf-core/genephylo --input ./samplesheet.csv --outdir ./results --genome GRCh37 -profile docker
+nextflow run nf-core/genephylo \
+   -profile docker \
+   --input ./samplesheet.csv \
+   --blastdb_option build \
+   --blastdb_build ./sequences.fasta \
+   --blastdb_buildmap ./taxid_map.txt \
+   --species_tree ./species_tree.nwk \
+   --outdir ./results
 ```
 
 This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.
@@ -88,8 +120,11 @@ with:
 
 ```yaml title="params.yaml"
 input: './samplesheet.csv'
+blastdb_option: 'build'
+blastdb_build: './sequences.fasta'
+blastdb_buildmap: './taxid_map.txt'
+species_tree: './species_tree.nwk'
 outdir: './results/'
-genome: 'GRCh37'
 <...>
 ```
 

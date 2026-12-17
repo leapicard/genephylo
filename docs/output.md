@@ -2,19 +2,99 @@
 
 ## Introduction
 
-This document describes the output produced by the pipeline. Most of the plots are taken from the MultiQC report, which summarises results at the end of the pipeline.
+This document describes the output produced by the pipeline. The MultiQC report summarises the number of sequences kept at each step for each gene, the run parameters and the software versions.
 
-The directories listed below will be created in the results directory after the pipeline has finished. All paths are relative to the top-level results directory.
+The directories listed below will be created in the results directory after the pipeline has finished. All paths are relative to the top-level results directory. Gene files are named after the gene's `id` in the samplesheet (`<gene>` below).
 
-<!-- TODO nf-core: Write this documentation describing your workflow's output -->
+Sequences are renamed `SPECIES|GENE|ACCESSION` once their species is known (from `initial/<gene>_filtered.fasta` onwards), where `SPECIES` is the species code (see the [usage documentation](usage.md#species-tree)).
 
 ## Pipeline overview
 
 The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes data using the following steps:
 
+- [BLAST search](#blast-search) - BLAST database, hits and their sequences
+- [Initial sequences and gene tree](#initial-sequences-and-gene-tree) - Renamed sequences, coding sequences, initial alignment and tree
+- [Orthogroups](#orthogroups) - Reconciled gene tree and the seed gene's orthogroup
+- [Isoform selection](#isoform-selection) - One isoform per species in the orthogroup
+- [Final alignment and tree](#final-alignment-and-tree) - Codon-aware alignment and maximum-likelihood tree
 - [SeqKit stats](#seqkit-stats) - Number and length of the sequences kept at each step
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
+
+### BLAST search
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `blast/`
+  - `BLASTDB/`: the BLAST database with `--blastdb_option update` (downloaded) or `build` (built from `--blastdb_build`). A downloaded NCBI database can be very large.
+  - `taxdb/`: NCBI's BLAST taxonomy files (`taxdb.btd`, `taxdb.bti`), when they were downloaded separately from the database. Can be reused offline with `--blastdb_taxdb`.
+  - `<gene>.txt`: BLAST hits of the seed sequence, tabular (`sseqid staxids sscinames`).
+  - `<gene>_accessions.txt`: accessions of the hits, one per line.
+  - `<gene>.fasta`: sequences of the hits, retrieved from the database.
+
+</details>
+
+[BLAST+](https://blast.ncbi.nlm.nih.gov/) searches each seed sequence against the database with `blastn` (`--blast_type nt`) or `tblastn` (`--blast_type aa`), and `blastdbcmd` retrieves the full sequences of the hits.
+
+### Initial sequences and gene tree
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `initial/`
+  - `<gene>_uniq.fasta`, `<gene>_uniq.log`: hit sequences without duplicate sequences ([SeqKit](https://bioinf.shenwei.me/seqkit/) `rmdup`), and its log.
+  - `<gene>_filtered.fasta`: sequences renamed `SPECIES|GENE|ACCESSION`, keeping one copy of identical sequences within a species.
+  - `<gene>_speciescodes.txt`: scientific name and species code of each species. Codes must match the leaves of `--species_tree`.
+  - `<gene>_orfs/longorfs/`: open reading frames found by [TD2](https://github.com/Markusjsommer/TD2) `LongOrfs` (`longest_orfs.cds`, `.pep` and `.gff3`).
+  - `<gene>_clean.fasta`: the longest ORF of each sequence, with cleaned sequence names.
+  - `<gene>_mafft.fas`: initial alignment of the coding sequences ([MAFFT](https://mafft.cbrc.jp/alignment/software/)).
+  - `<gene>_fasttree.nwk`, `<gene>_fasttree_tree.log`: initial gene tree ([FastTree](http://www.microbesonline.org/fasttree/)) and its log.
+
+</details>
+
+### Orthogroups
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `orthogroups/`
+  - `<gene>.recphylo.xml`: the initial gene tree reconciled with the species tree ([Treerecs](https://project.inria.fr/treerecs/)), in recPhyloXML format, with duplication and loss events.
+  - `<gene>_orthogroup_ids.txt`: names of the sequences in the seed gene's orthogroup.
+  - `<gene>_orthogroup.log`: how the orthogroup was selected in the reconciled tree.
+  - `<gene>_orthogroup.fa`: coding sequences of the orthogroup.
+
+</details>
+
+### Isoform selection
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `isosel/`
+  - `<gene>_orthogroup_protein.fasta`: the orthogroup translated to protein ([SeqKit](https://bioinf.shenwei.me/seqkit/) `translate`).
+  - `<gene>_isoforms.tsv`: species of each sequence, which [IsoSel](https://gitlab.in2p3.fr/guy.perriere/isosel) uses to group the isoforms of a species.
+  - `<gene>_isosel.aln`, `<gene>_isosel.scores`, `<gene>_isosel.log`: IsoSel alignment, isoform scores and log.
+  - `<gene>_isosel_filtered.fasta`: the protein sequences IsoSel kept, one per species.
+  - `<gene>_isosel_ids.fasta`: names of the kept sequences.
+  - `<gene>_isosel_cds.fa`: coding sequences of the kept sequences.
+
+</details>
+
+### Final alignment and tree
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `final/`
+  - `<gene>_mafft.fas`: alignment of the selected coding sequences ([MAFFT](https://mafft.cbrc.jp/alignment/software/)).
+  - `<gene>_mafft_NT.fas`, `<gene>_mafft_AA.fas`: codon-aware alignment refined by [MACSE](https://www.agap-ge2pop.org/macse/), in nucleotides and its translation.
+  - `<gene>.treefile`: final maximum-likelihood gene tree, in Newick format ([IQ-TREE](http://www.iqtree.org/)).
+  - `<gene>.iqtree`: IQ-TREE report, with the selected substitution model and the tree's log-likelihood.
+  - `<gene>.log`: IQ-TREE log.
+  - other IQ-TREE files (e.g. `<gene>.mldist`, `<gene>.contree`), depending on the options given to IQ-TREE.
+
+</details>
 
 ### SeqKit stats
 

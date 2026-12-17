@@ -13,6 +13,9 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 - [#20](https://github.com/nf-core/genephylo/pull/20) - Local module to clean FASTA headers after the initial MAFFT alignment (@leapicard)
 - [#22](https://github.com/nf-core/genephylo/pull/22) - Local gawk module to select the longest ORF and rename sequences (replacing `TD2_PREDICT`); FastTree and TreeRecs added to the pipeline (@leapicard)
 - [#23](https://github.com/nf-core/genephylo/pull/23) - Orthogroup separation, selection and extraction; realignment with MAFFT, final codon-aware alignment with MACSE and final phylogeny with IQ-TREE (@leapicard)
+- MultiQC report restored, with the software versions, the run parameters and the number and length of the sequences kept at each step for each gene (`seqkit stats`) (@leapicard)
+- `--blastdb_taxdb` to give a local copy of NCBI's BLAST `taxdb` (@leapicard)
+- `--blastdb_taxnames` to name species from a taxid/scientific name table instead of `taxdb`, which is then not used; the test profile uses it, so it no longer downloads `taxdb` (@leapicard)
 - Isoform selection with IsoSel after orthogroup extraction: the orthogroup is translated with SeqKit, and IsoSel keeps the best-aligned sequence of each species before the final MAFFT alignment (@leapicard)
 
 ### `Changed`
@@ -20,6 +23,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 - [#24](https://github.com/nf-core/genephylo/pull/24) - ETE modules report their version in the software versions report and use the Singularity image with Apptainer (@pmuskusv)
 - [#29](https://github.com/nf-core/genephylo/pull/29) - BLAST database preparation moved into the local subworkflow `PREPARE_BLASTDB` (@pmuskusv)
 - Local gawk modules `FILTER_BLASTEXTRACT` and `FILTER_CLEANORFS` replaced by the nf-core `GAWK` module, with their programs in `assets/awk/` (@leapicard)
+- Species names now come from BLAST's `taxdb` (`-outfmt '6 sseqid staxids sscinames'`) instead of the ETE3 taxonomy database. `PREPARE_BLASTDB` places `taxdb` in the database folder for all three `--blastdb_option` values. `ETE_FILTER` is replaced by the Python-only `RENAME_SEQS`, and `ETE_TAXDB` and `--taxdump` are removed. This drops ete3, which fails to import under Python 3.13 (@leapicard)
 
 ### `Fixed`
 

@@ -13,3 +13,31 @@ report_section_order:
 export_plots: true
 
 disable_version_detection: true
+
+# The sequences are gene sets, not sequencing reads: show counts and lengths as plain
+# numbers (e.g. 1,234) instead of millions
+read_count_multiplier: 1
+read_count_prefix: ""
+read_count_desc: "exact count"
+base_count_multiplier: 1
+base_count_prefix: ""
+base_count_desc: "exact count"
+
+# seqkit stats: quality columns are always 0 for FASTA files, and N50 is an assembly
+# metric. Hidden in the SeqKit and General Statistics tables (keyed by table ID; only
+# SeqKit adds columns to General Statistics), and can be shown again from the table's
+# column settings.
+table_columns_visible:
+  seqkit-stats-table:
+    # hidden by default in MultiQC, but useful to spot truncated or very long sequences
+    min_len: true
+    max_len: true
+    Q20_pct: false
+    Q30_pct: false
+    AvgQual: false
+    N50: false
+    N50_num: false
+  general_stats_table:
+    Q30_pct: false
+    AvgQual: false
+    N50: false

@@ -38,9 +38,13 @@ workflow NFCORE_GENEPHYLO {
     // WORKFLOW: Run pipeline
     //
     GENEPHYLO (
-        samplesheet
+        samplesheet,
+        params.multiqc_config,
+        params.multiqc_logo,
+        params.multiqc_methods_description
     )
     emit:
+    multiqc_report = GENEPHYLO.out.multiqc_report // channel: /path/to/multiqc_report.html
     versions       = GENEPHYLO.out.versions
 
 }
@@ -83,7 +87,7 @@ workflow {
         params.plaintext_email,
         params.outdir,
         params.monochrome_logs,
-        NFCORE_GENEPHYLO.out.versions
+        NFCORE_GENEPHYLO.out.multiqc_report
     )
 }
 

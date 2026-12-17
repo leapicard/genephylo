@@ -28,13 +28,14 @@
 
 1. Prepare a BLAST database: download one from NCBI, build one from your own sequences, or use an existing one ([`BLAST+`](https://blast.ncbi.nlm.nih.gov/))
 2. Search for homologs of each seed gene (`blastn` or `tblastn`) and retrieve their sequences ([`BLAST+`](https://blast.ncbi.nlm.nih.gov/)), removing duplicates ([`SeqKit`](https://bioinf.shenwei.me/seqkit/))
-3. Assign species from the NCBI taxonomy and rename sequences as `SPECIES|GENE|ACCESSION` ([`ETE 3`](http://etetoolkit.org/))
+3. Assign species from the scientific names BLAST reads in NCBI's `taxdb`, and rename sequences as `SPECIES|GENE|ACCESSION` ([`BLAST+`](https://blast.ncbi.nlm.nih.gov/))
 4. Extract the coding sequence, keeping the longest ORF per sequence ([`TD2`](https://github.com/Markusjsommer/TD2))
 5. Initial alignment ([`MAFFT`](https://mafft.cbrc.jp/alignment/software/)) and fast gene tree ([`FastTree`](http://www.microbesonline.org/fasttree/))
 6. Reconcile the gene tree with the species tree ([`Treerecs`](https://project.inria.fr/treerecs/)) and select the orthogroup of each seed gene
 7. Keep one isoform per species in the orthogroup, the best-aligned one ([`IsoSel`](https://gitlab.in2p3.fr/guy.perriere/isosel))
 8. Final alignment of the orthogroup ([`MAFFT`](https://mafft.cbrc.jp/alignment/software/)), refined codon by codon ([`MACSE`](https://www.agap-ge2pop.org/macse/))
 9. Final maximum-likelihood tree ([`IQ-TREE`](http://www.iqtree.org/))
+10. Count the sequences kept at each step ([`SeqKit`](https://bioinf.shenwei.me/seqkit/)) and gather them, with the software versions, in one report ([`MultiQC`](http://multiqc.info/))
 
 ## Usage
 
@@ -70,7 +71,7 @@ nextflow run nf-core/genephylo \
 
 `--blastdb_option` selects how the BLAST database is provided: `build` (from your own sequences, as above), `update` (download a pre-formatted NCBI database, set with `--blastdb_update`) or `current` (an existing database, given with `--blastdb_dir`).
 
-`--taxdump` is optional. By default, the pipeline downloads the NCBI taxonomy at runtime. If the pipeline's tasks have no internet access (e.g. on offline compute nodes or behind some VPNs), or to keep the same taxonomy version across runs, download [`taxdump.tar.gz`](https://ftp.ncbi.nih.gov/pub/taxonomy/taxdump.tar.gz) yourself and pass it with `--taxdump /path/to/taxdump.tar.gz`.
+Species names come from NCBI's BLAST taxonomy files (`taxdb`), which must sit next to the BLAST database. The pipeline downloads them at runtime: together with the database for `update`, and separately for `build`, or for `current` when the database folder does not already contain `taxdb.btd` and `taxdb.bti`. If the pipeline's tasks have no internet access (e.g. on offline compute nodes or behind some VPNs), or to keep the same taxonomy version across runs, download [`taxdb.tar.gz`](https://ftp.ncbi.nlm.nih.gov/blast/db/taxdb.tar.gz) yourself, extract it into a folder and pass that folder with `--blastdb_taxdb /path/to/taxdb/`. Alternatively, `--blastdb_taxnames` takes a tab-separated table of taxid and scientific name (e.g. `9606<TAB>Homo sapiens`): species names then come from that table and `taxdb` is not used at all.
 
 > [!WARNING]
 > Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).
@@ -88,8 +89,6 @@ For more details about the output files and reports, please refer to the
 nf-core/genephylo was originally written by [Lea Picard](https://github.com/leapicard).
 
 We thank the following people for their extensive assistance in the development of this pipeline:
-
-<!-- TODO nf-core (@Lea): If applicable, make list of people who have also contributed -->
 
 [Patricia C. Carter](https://github.com/pmuskusv)
 

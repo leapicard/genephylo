@@ -13,8 +13,7 @@ include { BLAST_TBLASTN } from '../modules/nf-core/blast/tblastn/main'
 include { GAWK as FILTER_BLASTEXTRACT } from '../modules/nf-core/gawk/main'
 include { BLAST_BLASTDBCMD } from '../modules/nf-core/blast/blastdbcmd/main'
 include { SEQKIT_RMDUP } from '../modules/nf-core/seqkit/rmdup/main'
-include { ETE_TAXDB } from '../modules/local/ete/taxdb/main'
-include { ETE_FILTER } from '../modules/local/ete/filter/main'
+include { RENAME_SEQS } from '../modules/local/rename/seqs/main'
 
 // INITIAL ALIGNMENT AND TREE
 include { TD2_LONGORFS } from '../modules/nf-core/td2/longorfs/main'
@@ -37,8 +36,13 @@ include { MAFFT_ALIGN as MAFFT_FINAL } from '../modules/nf-core/mafft/align/main
 include { MACSE_REFINEALIGNMENT } from '../modules/nf-core/macse/refinealignment/main'
 include { IQTREE } from '../modules/nf-core/iqtree/main'
 
+// REPORTING
+include { SEQKIT_STATS } from '../modules/nf-core/seqkit/stats/main'
+include { MULTIQC } from '../modules/nf-core/multiqc/main'
+
 // PIPELINE
 include { paramsSummaryMap       } from 'plugin/nf-schema'
+include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_genephylo_pipeline'
 
@@ -51,11 +55,15 @@ include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_gene
 workflow GENEPHYLO {
 
 	take:
-	ch_samplesheet // channel: samplesheet read in from --input
+	ch_samplesheet              // channel: samplesheet read in from --input
+	multiqc_config              // string: path to a custom MultiQC config (optional)
+	multiqc_logo                // string: path to a custom MultiQC logo (optional)
+	multiqc_methods_description // string: path to a custom methods description (optional)
 
 	main:
 
 	ch_versions = channel.empty()
+	ch_multiqc_files = channel.empty()
 
 	//
 	// SUBWORKFLOW: build BLAST database for subsequent analyses (3 options)
@@ -66,7 +74,9 @@ workflow GENEPHYLO {
 		params.blastdb_update,
 		params.blastdb_build,
 		params.blastdb_buildmap,
-		params.blastdb_dir
+		params.blastdb_dir,
+		params.blastdb_taxdb,
+		params.blastdb_taxnames
 	)
 	ch_blastdb = PREPARE_BLASTDB.out.db
 
@@ -111,11 +121,14 @@ workflow GENEPHYLO {
 	SEQKIT_RMDUP(ch_extract_out)
 	ch_rmdup = SEQKIT_RMDUP.out.fastx
 
-	ch_taxdump = params.taxdump ? channel.value(file(params.taxdump, checkIfExists: true)) : []
-	ETE_TAXDB(ch_taxdump)
-	ETE_FILTER(ch_rmdup, ch_blast_out, ETE_TAXDB.out.etedotdir)
+	// rename sequences as SPECIES|GENE|ACCESSION, with the scientific names BLAST read from taxdb,
+	// or from the --blastdb_taxnames table when given
+	ch_taxnames = params.blastdb_taxnames
+		? channel.value(file(params.blastdb_taxnames, checkIfExists: true))
+		: channel.value([])
+	RENAME_SEQS( ch_rmdup.join(ch_blast_out), ch_taxnames )
 
-	ch_orf_in = ETE_FILTER.out.fasta
+	ch_orf_in = RENAME_SEQS.out.fasta
 
 	TD2_LONGORFS(ch_orf_in, [ [:], [], [] ], [ [:], [] ])
 
@@ -219,6 +232,24 @@ workflow GENEPHYLO {
 	 	ch_iqtree_in, [], [], [], [], [], [], [], [], [], [], [], []
 	 	)
 
+	//
+	// MODULE: number and length of the sequences kept at each step, one table per gene
+	//
+	ch_seqkit_stats_in = ch_rmdup
+		.mix(
+			RENAME_SEQS.out.fasta,
+			ch_aln_in,
+			ch_orthogroup_out,
+			ch_isosel_out,
+			ch_macse_out
+		)
+		.groupTuple()
+		.map { meta, fastas -> tuple(meta, fastas.sort { fasta -> fasta.name }) }
+
+	SEQKIT_STATS ( ch_seqkit_stats_in )
+
+	ch_multiqc_files = ch_multiqc_files.mix(SEQKIT_STATS.out.stats.map { _meta, stats -> stats })
+
 	// if ( params.tree_tool == "iqtree" ) {
 
 	// }
@@ -252,7 +283,36 @@ workflow GENEPHYLO {
             newLine: true
         )
 
+	//
+	// MODULE: MultiQC
+	//
+	ch_multiqc_files = ch_multiqc_files.mix(ch_collated_versions)
+	def ch_summary_params = paramsSummaryMap(parameters_schema: "nextflow_schema.json")
+	def ch_workflow_summary = channel.value(paramsSummaryMultiqc(ch_summary_params))
+	ch_multiqc_files = ch_multiqc_files.mix(ch_workflow_summary.collectFile(name: 'workflow_summary_mqc.yaml'))
+	def ch_multiqc_custom_methods_description = multiqc_methods_description
+		? file(multiqc_methods_description, checkIfExists: true)
+		: file("${projectDir}/assets/methods_description_template.yml", checkIfExists: true)
+	def ch_methods_description = channel.value(methodsDescriptionText(ch_multiqc_custom_methods_description))
+	ch_multiqc_files = ch_multiqc_files.mix(ch_methods_description.collectFile(name: 'methods_description_mqc.yaml', sort: true))
+
+	MULTIQC (
+		ch_multiqc_files.flatten().collect().map { files ->
+			[
+				[ id: 'genephylo' ],
+				files,
+				multiqc_config
+					? file(multiqc_config, checkIfExists: true)
+					: file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true),
+				multiqc_logo ? file(multiqc_logo, checkIfExists: true) : [],
+				[],
+				[],
+			]
+		}
+	)
+
 	emit:
+	multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
 	versions       = ch_versions.toList()                 // channel: [ path(versions.yml) ]
 
 }

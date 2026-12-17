@@ -12,4 +12,4 @@ fastqc/*_fastqc.{html,zip}
 pipeline_info/*.{html,json,txt,yml}
 blast/BLASTDB/*.nin
 blast/BLASTDB/*.njs
-ete/.etetoolkit/taxa.sqlite
+blast/taxdb/*

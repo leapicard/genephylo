@@ -2,23 +2,37 @@
 import argparse
 import re
 import os
-from ete3 import NCBITaxa
 
 # ----- Helpers -----
-def load_taxid_map(path):
-    print(f"Loading taxid map from: {path}")
+def load_blast_table(path):
+    """Read tabular BLAST results (-outfmt '6 sseqid staxids sscinames').
+
+    Returns two maps: sequence id -> taxid, and taxid -> scientific name.
+    BLAST reads the names from the taxdb files next to the database. A taxid
+    missing from taxdb gets the name 'N/A', which is left out here.
+    """
+    print(f"Loading BLAST results from: {path}")
+    taxid_map = {}
+    taxid_to_name = {}
     with open(path, "r", encoding="utf-8") as fh:
-        mapping = {}
-        with open(path, "r", encoding="utf-8") as fh:
-            for line in fh:
-                line = line.strip()
-                parts = line.split("\t")
-                left, right = parts[0].strip(), parts[1].strip()
-                key = left.split("|")[1] if "|" in left else left
-                mapping[key] = right
-    print(f"Loaded {len(mapping)} entries from taxid map.")
-    print(mapping)
-    return mapping
+        for line in fh:
+            line = line.rstrip("\n")
+            if not line.strip():
+                continue
+            parts = line.split("\t")
+            if len(parts) < 2:
+                continue
+            left = parts[0].strip()
+            # several taxids and names are joined with ';': keep the first
+            tid = parts[1].strip().split(";")[0]
+            key = left.split("|")[1] if "|" in left else left
+            taxid_map[key] = tid
+            if len(parts) > 2:
+                name = parts[2].strip().split(";")[0].strip()
+                if name and name != "N/A":
+                    taxid_to_name[tid] = name
+    print(f"Loaded {len(taxid_map)} sequence ids and {len(taxid_to_name)} scientific names.")
+    return taxid_map, taxid_to_name
 
 def parse_fasta(path):
     print(f"Parsing FASTA file: {path}")
@@ -84,18 +98,16 @@ def make_code(scname):
 
 # ----- Main -----
 def main():
-    parser = argparse.ArgumentParser(description="Rename FASTA headers using taxid mapping and species codes (ETE3), with deduplication.")
-    parser.add_argument("--taxidmap", required=True)
+    parser = argparse.ArgumentParser(description="Rename FASTA headers with species codes built from the scientific names in tabular BLAST results, with deduplication.")
+    parser.add_argument("--blast", required=True, help="tabular BLAST results: sseqid staxids sscinames")
     parser.add_argument("--input", required=True)
     parser.add_argument("--prefix", required=True)
     args = parser.parse_args()
 
-    ncbi = NCBITaxa()
-
     out_fasta = f"{args.prefix}_filtered.fasta"
     out_codes = f"{args.prefix}_speciescodes.txt"
 
-    taxid_map = load_taxid_map(args.taxidmap)
+    taxid_map, taxid_to_name = load_blast_table(args.blast)
 
     taxid_to_seqs = {}
     total_input_seqs = 0
@@ -121,8 +133,9 @@ def main():
     print(f"Total retained (unique) sequences: {total_retained_seqs}")
     print(f"Unique taxids found: {len(taxid_to_seqs)}")
 
-    taxid_to_name = ncbi.get_taxid_translator([int(t) for t in taxid_to_seqs if t.isdigit()])
-    print(f"Retrieved {len(taxid_to_name)} scientific names from NCBI.")
+    missing = [t for t in taxid_to_seqs if t not in taxid_to_name]
+    if missing:
+        print(f"Warning: no scientific name in taxdb for taxids {', '.join(missing)}: their taxid is used as species code")
 
     species_codes = {}
     seen_codes = {}
@@ -132,7 +145,7 @@ def main():
     print(f"Writing deduplicated sequences to: {out_fasta}")
     with open(out_fasta, "w", encoding="utf-8") as fh_out:
         for tid, seqs in taxid_to_seqs.items():
-            scname = taxid_to_name.get(int(tid), "") if tid.isdigit() else ""
+            scname = taxid_to_name.get(tid, "")
             code_base = make_code(scname) if scname else (tid or "UNK")
 
             if scname:

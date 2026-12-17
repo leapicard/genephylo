@@ -1,5 +1,7 @@
-include { BLAST_UPDATEBLASTDB } from '../../../modules/nf-core/blast/updateblastdb/main'
-include { BLAST_MAKEBLASTDB   } from '../../../modules/nf-core/blast/makeblastdb/main'
+include { BLAST_UPDATEBLASTDB                } from '../../../modules/nf-core/blast/updateblastdb/main'
+include { BLAST_UPDATEBLASTDB as BLAST_TAXDB } from '../../../modules/nf-core/blast/updateblastdb/main'
+include { BLAST_MAKEBLASTDB                  } from '../../../modules/nf-core/blast/makeblastdb/main'
+include { BLASTDB_ADDTAXDB                   } from '../../../modules/local/blastdb/addtaxdb/main'
 
 workflow PREPARE_BLASTDB {
 
@@ -9,28 +11,64 @@ workflow PREPARE_BLASTDB {
     val_blastdb_build    // string: path to the FASTA for a custom database (build)
     val_blastdb_buildmap // string: path to the sequence id -> taxid map (build)
     val_blastdb_dir      // string: path to an existing database (current)
+    val_blastdb_taxdb    // string: path to a folder holding taxdb.btd and taxdb.bti (optional, downloaded from NCBI otherwise)
 
     main:
-    ch_blastdb = channel.empty()
+    // BLAST reads the scientific names (sscinames) from taxdb.btd/taxdb.bti, which must sit
+    // in the database folder: the BLAST modules set BLASTDB to that folder
+    def ch_blastdb       = channel.empty() // database that already holds taxdb
+    def ch_blastdb_notax = channel.empty() // database that still needs taxdb
+
+    // taxdb is downloaded together with an NCBI database, unless a local copy is given;
+    // a custom database never holds it; an existing one may or may not
+    def current_has_taxdb = val_blastdb_option == 'current' &&
+        file(val_blastdb_dir).resolve('taxdb.btd').exists() &&
+        file(val_blastdb_dir).resolve('taxdb.bti').exists()
+    def needs_taxdb = val_blastdb_option == 'build' ||
+        (val_blastdb_option == 'update' && val_blastdb_taxdb) ||
+        (val_blastdb_option == 'current' && !current_has_taxdb)
 
     // 1. download from ncbi databases (update)
     if (val_blastdb_option == 'update') {
-        ch_blastdb_in = channel.of( tuple( [ id: "BLASTDB" ], val_blastdb_update ))
-        BLAST_UPDATEBLASTDB( ch_blastdb_in )
-        ch_blastdb = BLAST_UPDATEBLASTDB.out.db
+        // without a local taxdb, download it with the database, into the same folder
+        def db_names = needs_taxdb ? val_blastdb_update : "${val_blastdb_update} taxdb"
+        BLAST_UPDATEBLASTDB( channel.of( tuple( [ id: "BLASTDB" ], db_names ) ) )
+        if (needs_taxdb) {
+            ch_blastdb_notax = BLAST_UPDATEBLASTDB.out.db
+        } else {
+            ch_blastdb = BLAST_UPDATEBLASTDB.out.db
+        }
     }
     // 2. build custom databases from sequences (build)
     else if (val_blastdb_option == 'build') {
-        ch_blastdb_in = channel
+        def ch_blastdb_in = channel
             .fromPath(val_blastdb_build, checkIfExists: true)
             .map { dbpath -> tuple( [ id: "BLASTDB" ], file(dbpath) ) }
-        ch_taxmap = channel.value(file(val_blastdb_buildmap, checkIfExists: true))
+        def ch_taxmap = channel.value(file(val_blastdb_buildmap, checkIfExists: true))
         BLAST_MAKEBLASTDB( ch_blastdb_in, ch_taxmap )
-        ch_blastdb = BLAST_MAKEBLASTDB.out.db
+        ch_blastdb_notax = BLAST_MAKEBLASTDB.out.db
     }
     // 3. use existing database (current)
     else if (val_blastdb_option == 'current') {
-        ch_blastdb = channel.of( tuple( [ id: "BLASTDB" ], file(val_blastdb_dir, checkIfExists: true) ))
+        def ch_current = channel.of( tuple( [ id: "BLASTDB" ], file(val_blastdb_dir, checkIfExists: true) ) )
+        if (needs_taxdb) {
+            ch_blastdb_notax = ch_current
+        } else {
+            ch_blastdb = ch_current
+        }
+    }
+
+    // add taxdb to a database that lacks it: the local copy if given, otherwise downloaded from NCBI
+    if (needs_taxdb) {
+        def ch_taxdb = channel.empty()
+        if (val_blastdb_taxdb) {
+            ch_taxdb = channel.value(file(val_blastdb_taxdb, checkIfExists: true))
+        } else {
+            BLAST_TAXDB( channel.of( tuple( [ id: "taxdb" ], 'taxdb' ) ) )
+            ch_taxdb = BLAST_TAXDB.out.db.map { _meta, taxdb -> taxdb }.first()
+        }
+        BLASTDB_ADDTAXDB( ch_blastdb_notax, ch_taxdb )
+        ch_blastdb = BLASTDB_ADDTAXDB.out.db
     }
 
     emit:

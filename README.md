@@ -90,8 +90,6 @@ nf-core/genephylo was originally written by [Lea Picard](https://github.com/leap
 
 We thank the following people for their extensive assistance in the development of this pipeline:
 
-<!-- TODO nf-core (@Lea): If applicable, make list of people who have also contributed -->
-
 [Patricia C. Carter](https://github.com/pmuskusv)
 
 ## Contributions and Support

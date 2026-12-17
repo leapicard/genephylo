@@ -17,9 +17,6 @@ process ETE_FILTER {
     tuple val(meta2), path("*_speciescodes.txt")                                                          , emit: txt
     tuple val("${task.process}"), val('ete3'), eval('python -c "import ete3; print(ete3.__version__)"'), topic: versions, emit: versions_ete3
 
-    when:
-    task.ext.when == null || task.ext.when
-
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """

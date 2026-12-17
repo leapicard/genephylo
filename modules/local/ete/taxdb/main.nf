@@ -13,9 +13,6 @@ process ETE_TAXDB {
     path(".etetoolkit") , emit: etedotdir
     tuple val("${task.process}"), val('ete3'), eval('python -c "import ete3; print(ete3.__version__)"'), topic: versions, emit: versions_ete3
 
-    when:
-    task.ext.when == null || task.ext.when
-
     script:
     def taxdump_arg = taxdump ? "taxdump_file='${taxdump}'" : ''
     """

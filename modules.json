@@ -35,9 +35,19 @@
                         "git_sha": "888b825b9af9c47573ceeae5828ade0eebcb7a6d",
                         "installed_by": ["modules"]
                     },
+                    "gawk": {
+                        "branch": "master",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+                        "installed_by": ["modules"]
+                    },
                     "iqtree": {
                         "branch": "master",
                         "git_sha": "470454ce39c7d3ea191c0e195894653bc4a782ba",
+                        "installed_by": ["modules"]
+                    },
+                    "isosel": {
+                        "branch": "master",
+                        "git_sha": "301478469a29be261df183dac76893622819f3b2",
                         "installed_by": ["modules"]
                     },
                     "macse/refinealignment": {
@@ -56,6 +66,16 @@
                         "installed_by": ["modules"]
                     },
                     "seqkit/rmdup": {
+                        "branch": "master",
+                        "git_sha": "b37c02fb23e80372e4857dc6695b699d62fea612",
+                        "installed_by": ["modules"]
+                    },
+                    "seqkit/seq": {
+                        "branch": "master",
+                        "git_sha": "b37c02fb23e80372e4857dc6695b699d62fea612",
+                        "installed_by": ["modules"]
+                    },
+                    "seqkit/translate": {
                         "branch": "master",
                         "git_sha": "b37c02fb23e80372e4857dc6695b699d62fea612",
                         "installed_by": ["modules"]

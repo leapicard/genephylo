@@ -32,8 +32,9 @@
 4. Extract the coding sequence, keeping the longest ORF per sequence ([`TD2`](https://github.com/Markusjsommer/TD2))
 5. Initial alignment ([`MAFFT`](https://mafft.cbrc.jp/alignment/software/)) and fast gene tree ([`FastTree`](http://www.microbesonline.org/fasttree/))
 6. Reconcile the gene tree with the species tree ([`Treerecs`](https://project.inria.fr/treerecs/)) and select the orthogroup of each seed gene
-7. Final alignment of the orthogroup ([`MAFFT`](https://mafft.cbrc.jp/alignment/software/)), refined codon by codon ([`MACSE`](https://www.agap-ge2pop.org/macse/))
-8. Final maximum-likelihood tree ([`IQ-TREE`](http://www.iqtree.org/))
+7. Keep one isoform per species in the orthogroup, the best-aligned one ([`IsoSel`](https://gitlab.in2p3.fr/guy.perriere/isosel))
+8. Final alignment of the orthogroup ([`MAFFT`](https://mafft.cbrc.jp/alignment/software/)), refined codon by codon ([`MACSE`](https://www.agap-ge2pop.org/macse/))
+9. Final maximum-likelihood tree ([`IQ-TREE`](http://www.iqtree.org/))
 
 ## Usage
 
@@ -89,6 +90,7 @@ nf-core/genephylo was originally written by [Lea Picard](https://github.com/leap
 We thank the following people for their extensive assistance in the development of this pipeline:
 
 <!-- TODO nf-core (@Lea): If applicable, make list of people who have also contributed -->
+
 [Patricia C. Carter](https://github.com/pmuskusv)
 
 ## Contributions and Support

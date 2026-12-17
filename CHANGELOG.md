@@ -13,11 +13,13 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 - [#20](https://github.com/nf-core/genephylo/pull/20) - Local module to clean FASTA headers after the initial MAFFT alignment (@leapicard)
 - [#22](https://github.com/nf-core/genephylo/pull/22) - Local gawk module to select the longest ORF and rename sequences (replacing `TD2_PREDICT`); FastTree and TreeRecs added to the pipeline (@leapicard)
 - [#23](https://github.com/nf-core/genephylo/pull/23) - Orthogroup separation, selection and extraction; realignment with MAFFT, final codon-aware alignment with MACSE and final phylogeny with IQ-TREE (@leapicard)
+- Isoform selection with IsoSel after orthogroup extraction: the orthogroup is translated with SeqKit, and IsoSel keeps the best-aligned sequence of each species before the final MAFFT alignment (@leapicard)
 
 ### `Changed`
 
 - [#24](https://github.com/nf-core/genephylo/pull/24) - ETE modules report their version in the software versions report and use the Singularity image with Apptainer (@pmuskusv)
 - [#29](https://github.com/nf-core/genephylo/pull/29) - BLAST database preparation moved into the local subworkflow `PREPARE_BLASTDB` (@pmuskusv)
+- Local gawk modules `FILTER_BLASTEXTRACT` and `FILTER_CLEANORFS` replaced by the nf-core `GAWK` module, with their programs in `assets/awk/` (@leapicard)
 
 ### `Fixed`
 

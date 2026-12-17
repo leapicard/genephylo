@@ -16,9 +16,6 @@ process FILTER_ORTHOGROUP {
     tuple val(meta), path("*_orthogroup.log")    , emit: log
     tuple val("${task.process}"), val('python'), eval("python3 --version | sed 's/Python //'"), topic: versions, emit: versions_python
 
-    when:
-    task.ext.when == null || task.ext.when
-
     script:
     def args   = task.ext.args   ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"

@@ -10,7 +10,7 @@ include { PREPARE_BLASTDB } from '../subworkflows/local/prepare_blastdb/main'
 // INITIAL SEQUENCE RETRIEVAL
 include { BLAST_BLASTN } from '../modules/nf-core/blast/blastn/main'
 include { BLAST_TBLASTN } from '../modules/nf-core/blast/tblastn/main'
-include { FILTER_BLASTEXTRACT } from '../modules/local/filter/blastextract/main'
+include { GAWK as FILTER_BLASTEXTRACT } from '../modules/nf-core/gawk/main'
 include { BLAST_BLASTDBCMD } from '../modules/nf-core/blast/blastdbcmd/main'
 include { SEQKIT_RMDUP } from '../modules/nf-core/seqkit/rmdup/main'
 include { ETE_TAXDB } from '../modules/local/ete/taxdb/main'
@@ -18,14 +18,19 @@ include { ETE_FILTER } from '../modules/local/ete/filter/main'
 
 // INITIAL ALIGNMENT AND TREE
 include { TD2_LONGORFS } from '../modules/nf-core/td2/longorfs/main'
+include { GAWK as FILTER_CLEANORFS } from '../modules/nf-core/gawk/main'
 include { MAFFT_ALIGN as MAFFT_INITIAL } from '../modules/nf-core/mafft/align/main'
-include { FILTER_CLEANORFS } from '../modules/local/filter/cleanorfs/main'
 include { FASTTREE } from '../modules/nf-core/fasttree/main'
 
-// DUPLICATION AND ISOFORMS (TO ADD)
+// DUPLICATION AND ISOFORMS
 include { TREERECS } from '../modules/nf-core/treerecs/main'
 include { FILTER_ORTHOGROUP } from '../modules/local/filter/orthogroup/main'
 include { SEQKIT_GREP } from '../modules/nf-core/seqkit/grep/main'
+include { SEQKIT_TRANSLATE } from '../modules/nf-core/seqkit/translate/main'
+include { GAWK as ISOSEL_BUILDMAP } from '../modules/nf-core/gawk/main'
+include { ISOSEL } from '../modules/nf-core/isosel/main'
+include { SEQKIT_SEQ as ISOSEL_IDS } from '../modules/nf-core/seqkit/seq/main'
+include { SEQKIT_GREP as SEQKIT_GREP_ISOSEL } from '../modules/nf-core/seqkit/grep/main'
 
 // FINAL ALIGNMENT AND TREE
 include { MAFFT_ALIGN as MAFFT_FINAL } from '../modules/nf-core/mafft/align/main'
@@ -89,8 +94,12 @@ workflow GENEPHYLO {
 	}
 
 	// get the first column of the blast results file
-	FILTER_BLASTEXTRACT( ch_blast_out )
-	ch_accessions_out = FILTER_BLASTEXTRACT.out.accessions
+	FILTER_BLASTEXTRACT (
+		ch_blast_out.map { meta, blastres -> tuple(meta, blastres, 'txt') },
+		file("${projectDir}/assets/awk/blastextract.awk", checkIfExists: true),
+		false
+	)
+	ch_accessions_out = FILTER_BLASTEXTRACT.out.output
 
 	ch_extract_in = ch_accessions_out.map { meta, batch_file ->
 		tuple(meta, null, batch_file)
@@ -115,8 +124,12 @@ workflow GENEPHYLO {
 		.map { meta, files -> tuple(meta, files.find { file -> file.name.endsWith('.cds') }) }
 
 	// keep the longest ORF for each sequence and clean the sequence ids
-	FILTER_CLEANORFS ( ch_orf_cds )
-	ch_aln_in = FILTER_CLEANORFS.out.fasta
+	FILTER_CLEANORFS (
+		ch_orf_cds.map { meta, cds -> tuple(meta, cds, 'fasta') },
+		file("${projectDir}/assets/awk/cleanorfs.awk", checkIfExists: true),
+		false
+	)
+	ch_aln_in = FILTER_CLEANORFS.out.output
 
 	//
 	// SUBWORKFLOW: phylo
@@ -158,8 +171,39 @@ workflow GENEPHYLO {
 
 	ch_orthogroup_out = SEQKIT_GREP.out.filter
 
+	// isoform selection: keep the best-aligned sequence of each species with IsoSel
+
+	// IsoSel works on proteins: translate the orthogroup CDS
+	SEQKIT_TRANSLATE ( ch_orthogroup_out )
+
+	// map each sequence to its species (first field of SPECIES|GENE|ACCESSION)
+	ISOSEL_BUILDMAP (
+		ch_orthogroup_out.map { meta, fasta -> tuple(meta, fasta, 'tsv') },
+		file("${projectDir}/assets/awk/isosel_buildmap.awk", checkIfExists: true),
+		false
+	)
+
+	ch_isosel_in = SEQKIT_TRANSLATE.out.fastx
+		.join(ISOSEL_BUILDMAP.out.output)
+
+	ISOSEL ( ch_isosel_in )
+
+	// get the ids of the selected sequences and extract their CDS
+	ISOSEL_IDS ( ISOSEL.out.filtered_fasta )
+
+	ch_grep_isosel_in = ch_orthogroup_out
+		.join(ISOSEL_IDS.out.fastx)
+		.multiMap { meta, fasta, ids ->
+			sequence: tuple(meta, fasta)
+			pattern:  ids
+		}
+
+	SEQKIT_GREP_ISOSEL ( ch_grep_isosel_in.sequence, ch_grep_isosel_in.pattern, 'fa' )
+
+	ch_isosel_out = SEQKIT_GREP_ISOSEL.out.filter
+
 	MAFFT_FINAL (
-		ch_orthogroup_out, [ [:], [] ], [ [:], [] ], [ [:], [] ], [ [:], [] ], [ [:], [] ], false
+		ch_isosel_out, [ [:], [] ], [ [:], [] ], [ [:], [] ], [ [:], [] ], [ [:], [] ], false
 		)
 
 	ch_macse_in = MAFFT_FINAL.out.fas

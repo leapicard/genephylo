@@ -32,6 +32,10 @@
 
   > Kalyaanamoorthy S, Minh BQ, Wong TKF, von Haeseler A, Jermiin LS. ModelFinder: fast model selection for accurate phylogenetic estimates. Nat Methods. 2017;14(6):587-589. doi: 10.1038/nmeth.4285.
 
+- [IsoSel](https://doi.org/10.1371/journal.pone.0174250)
+
+  > Philippon H, Souvane A, Brochier-Armanet C, Perrière G. IsoSel: Protein Isoform Selector for phylogenetic reconstructions. PLoS One. 2017;12(3):e0174250. doi: 10.1371/journal.pone.0174250.
+
 - [MACSE](https://doi.org/10.1093/molbev/msy159)
 
   > Ranwez V, Douzery EJP, Cambon C, Chantret N, Delsuc F. MACSE v2: Toolkit for the Alignment of Coding Sequences Accounting for Frameshifts and Stop Codons. Mol Biol Evol. 2018;35(10):2582-2584. doi: 10.1093/molbev/msy159.

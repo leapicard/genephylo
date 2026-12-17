@@ -51,6 +51,8 @@ For more detail, see the [blog post](https://nf-co.re/blog/2026/statement-on-ai)
 
 For further information and help, see the [nf-core/genephylo documentation](https://nf-co.re/genephylo/usage) or ask on the nf-core [#genephylo](https://nfcore.slack.com/channels/genephylo) Slack channel ([join our Slack here](https://nf-co.re/join/slack)).
 
+For specific questions about contributing to genephylo, ask directly in the [#genephylo channel](https://nfcore.slack.com/archives/C09T9QZPAAZ).
+
 ### GitHub Codespaces
 
 You can contribute to nf-core/genephylo without installing a local development environment on your machine by using [GitHub Codespaces](https://github.com/codespaces).
@@ -182,4 +184,51 @@ If you update images or graphics, follow the nf-core [style guidelines](https://
 
 ## Pipeline specific contribution guidelines
 
-<!-- TODO nf-core: Add any pipeline specific contribution guidelines here, such as coding styles, procedures, checklists etc. -->
+### Working from a fork
+
+Nothing is pushed to the nf-core repositories directly: work on a fork and submit pull requests from it.
+
+1. [Fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) [nf-core/genephylo](https://github.com/nf-core/genephylo) to your GitHub account and clone your fork. Add the nf-core repository as a second remote, to get its latest changes:
+
+   ```bash
+   git clone https://github.com/<your-username>/genephylo.git
+   cd genephylo
+   git remote add upstream https://github.com/nf-core/genephylo.git
+   ```
+
+2. Start each change on a new branch from the up-to-date nf-core `dev` branch, not from your fork's `dev`, which may be behind:
+
+   ```bash
+   git fetch upstream
+   git switch -c <branch-name> upstream/dev
+   ```
+
+3. Push the branch to your fork (`git push -u origin <branch-name>`) and open a pull request against the `dev` branch of nf-core/genephylo. Ask for a review on the [Slack `#genephylo` channel](https://nfcore.slack.com/archives/C09T9QZPAAZ).
+4. To bring an open pull request up to date, merge the nf-core branch into it (`git fetch upstream && git merge upstream/dev`). Do not rebase or force-push a branch once its pull request is open: reviewers would lose track of what changed.
+
+Test data works the same way, with a fork of [nf-core/test-datasets](https://github.com/nf-core/test-datasets): branch from `upstream/genephylo` and open the pull request against the `genephylo` branch.
+
+### One gene per channel element
+
+Each row of the samplesheet is a gene, and `meta.id` is the gene name. Every per-gene channel carries `[ meta, ... ]`: combine two of them with `join` (by `meta`), never by relying on the order in which elements arrive.
+
+### Sequence names
+
+From the species assignment step (`RENAME_SEQS`) onwards, sequences are named `SPECIES|GENE|ACCESSION`. Later steps depend on this format: `select_orthogroup.py` finds the seed gene in the `GENE` field, and `assets/awk/isosel_buildmap.awk` groups isoforms by the `SPECIES` field. Keep the format, or update these steps with it.
+
+`SPECIES` is a code built from the scientific name by `make_code()` in `bin/rename_seqs.py`, and must match the leaves of the species tree. If you change how codes are built, update the rules in `docs/usage.md` and check that the test species tree (`mammals_sptree_codes.nwk` in nf-core/test-datasets) still matches.
+
+### Local modules and helper programs
+
+- Use an nf-core module when one exists. Put pipeline-specific modules in `modules/local/<tool>/<subtool>/`.
+- Helper scripts go in `bin/`. Declare the packages a script needs in its module's `environment.yml`, with pinned versions, and use a container with the same versions (for example built from that file with [Seqera Containers](https://seqera.io/containers/)).
+- Small text-processing steps use the nf-core `GAWK` module, imported under an alias that names the step (e.g. `FILTER_BLASTEXTRACT`), with the awk program in `assets/awk/`.
+- nf-test tests are not required for local modules, as the pipeline test covers them, but you are welcome to add them.
+
+### Reporting
+
+If a new step removes or adds sequences, add its FASTA output to the `SEQKIT_STATS` input in `workflows/genephylo.nf`, so that the MultiQC report shows the number of sequences it keeps.
+
+### Test data
+
+The test profile uses the `genephylo` branch of [nf-core/test-datasets](https://github.com/nf-core/test-datasets/tree/genephylo): a small simulated BLAST database of 15 mammals, the matching species tree and taxid tables. Reuse it where possible. If new data is needed, keep it as small as possible, make sure it can be shared publicly, and describe how it was made in that branch's `README.md`. Like pipeline changes, test data is added through a pull request to the `genephylo` branch (see [Working from a fork](#working-from-a-fork)); ask for its review on the [Slack `#genephylo` channel](https://nfcore.slack.com/archives/C09T9QZPAAZ).

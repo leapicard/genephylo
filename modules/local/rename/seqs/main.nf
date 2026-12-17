@@ -10,6 +10,7 @@ process RENAME_SEQS {
 
     input:
     tuple val(meta), path(fasta), path(blast_table)
+    path(taxnames)
 
     output:
     tuple val(meta), path("*_filtered.fasta")   , emit: fasta
@@ -18,11 +19,13 @@ process RENAME_SEQS {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def taxnames_arg = taxnames ? "--taxnames \"${taxnames}\"" : ''
     """
     rename_seqs.py \\
         --blast "${blast_table}" \\
         --input "${fasta}" \\
-        --prefix "${prefix}"
+        --prefix "${prefix}" \\
+        ${taxnames_arg}
     """
 
     stub:

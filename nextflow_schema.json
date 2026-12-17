@@ -74,6 +74,14 @@
                     "description": "Path to a folder holding the BLAST taxonomy files taxdb.btd and taxdb.bti, extracted from NCBI's taxdb.tar.gz. Downloaded from NCBI when not given.",
                     "help_text": "BLAST reads the scientific name of each hit from taxdb. The pipeline downloads it from NCBI with the database (`update`), or separately when the database has none (`build`, or `current` when the database folder does not already contain taxdb). Give a local copy for offline runs, or to keep the same taxonomy across runs.",
                     "fa_icon": "fas fa-sitemap"
+                },
+                "blastdb_taxnames": {
+                    "type": "string",
+                    "format": "file-path",
+                    "pattern": "^\\S+\\.(tsv|txt)$",
+                    "description": "Path to a two-column, tab-separated table of taxid and scientific name. When given, species names come from this table and NCBI's BLAST taxdb is not used.",
+                    "help_text": "Each taxid of the BLAST hits needs a line, e.g. `9606<TAB>Homo sapiens`; lines starting with `#` are skipped. The names give the species codes, which must match the leaves of `--species_tree`. Useful for offline runs with a custom database (`--blastdb_option build`), where the taxids of `--blastdb_buildmap` are known.",
+                    "fa_icon": "fas fa-table"
                 }
             },
             "required": ["blastdb_option"],

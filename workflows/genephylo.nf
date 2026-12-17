@@ -75,7 +75,8 @@ workflow GENEPHYLO {
 		params.blastdb_build,
 		params.blastdb_buildmap,
 		params.blastdb_dir,
-		params.blastdb_taxdb
+		params.blastdb_taxdb,
+		params.blastdb_taxnames
 	)
 	ch_blastdb = PREPARE_BLASTDB.out.db
 
@@ -120,8 +121,12 @@ workflow GENEPHYLO {
 	SEQKIT_RMDUP(ch_extract_out)
 	ch_rmdup = SEQKIT_RMDUP.out.fastx
 
-	// rename sequences as SPECIES|GENE|ACCESSION, with the scientific names BLAST read from taxdb
-	RENAME_SEQS( ch_rmdup.join(ch_blast_out) )
+	// rename sequences as SPECIES|GENE|ACCESSION, with the scientific names BLAST read from taxdb,
+	// or from the --blastdb_taxnames table when given
+	ch_taxnames = params.blastdb_taxnames
+		? channel.value(file(params.blastdb_taxnames, checkIfExists: true))
+		: channel.value([])
+	RENAME_SEQS( ch_rmdup.join(ch_blast_out), ch_taxnames )
 
 	ch_orf_in = RENAME_SEQS.out.fasta
 

@@ -34,6 +34,22 @@ def load_blast_table(path):
     print(f"Loaded {len(taxid_map)} sequence ids and {len(taxid_to_name)} scientific names.")
     return taxid_map, taxid_to_name
 
+def load_taxnames(path):
+    """Read a two-column, tab-separated table: taxid, scientific name. Lines starting with '#' are skipped."""
+    print(f"Loading scientific names from: {path}")
+    names = {}
+    with open(path, "r", encoding="utf-8") as fh:
+        for line in fh:
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) < 2 or not parts[1].strip():
+                continue
+            names[parts[0].strip()] = parts[1].strip()
+    print(f"Loaded {len(names)} scientific names.")
+    return names
+
 def parse_fasta(path):
     print(f"Parsing FASTA file: {path}")
     header, seq = None, []
@@ -102,12 +118,15 @@ def main():
     parser.add_argument("--blast", required=True, help="tabular BLAST results: sseqid staxids sscinames")
     parser.add_argument("--input", required=True)
     parser.add_argument("--prefix", required=True)
+    parser.add_argument("--taxnames", help="tab-separated table taxid, scientific name; takes precedence over the names in the BLAST results")
     args = parser.parse_args()
 
     out_fasta = f"{args.prefix}_filtered.fasta"
     out_codes = f"{args.prefix}_speciescodes.txt"
 
     taxid_map, taxid_to_name = load_blast_table(args.blast)
+    if args.taxnames:
+        taxid_to_name.update(load_taxnames(args.taxnames))
 
     taxid_to_seqs = {}
     total_input_seqs = 0
@@ -135,7 +154,7 @@ def main():
 
     missing = [t for t in taxid_to_seqs if t not in taxid_to_name]
     if missing:
-        print(f"Warning: no scientific name in taxdb for taxids {', '.join(missing)}: their taxid is used as species code")
+        print(f"Warning: no scientific name for taxids {', '.join(missing)}: their taxid is used as species code")
 
     species_codes = {}
     seen_codes = {}

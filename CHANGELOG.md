@@ -15,6 +15,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 - [#23](https://github.com/nf-core/genephylo/pull/23) - Orthogroup separation, selection and extraction; realignment with MAFFT, final codon-aware alignment with MACSE and final phylogeny with IQ-TREE (@leapicard)
 - MultiQC report restored, with the software versions, the run parameters and the number and length of the sequences kept at each step for each gene (`seqkit stats`) (@leapicard)
 - `--blastdb_taxdb` to give a local copy of NCBI's BLAST `taxdb` (@leapicard)
+- `--blastdb_taxnames` to name species from a taxid/scientific name table instead of `taxdb`, which is then not used; the test profile uses it, so it no longer downloads `taxdb` (@leapicard)
 - Isoform selection with IsoSel after orthogroup extraction: the orthogroup is translated with SeqKit, and IsoSel keeps the best-aligned sequence of each species before the final MAFFT alignment (@leapicard)
 
 ### `Changed`

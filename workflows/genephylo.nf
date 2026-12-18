@@ -82,7 +82,7 @@ workflow GENEPHYLO {
 
 	RETRIEVE_SEQUENCES (
 		ch_samplesheet.map { meta, fasta -> tuple(meta, file(fasta)) },
-		ch_blastdb,
+		ch_blastdb.first(),
 		params.blast_type,
 		params.blast_taxids,
 		file("${projectDir}/assets/awk/blastextract.awk", checkIfExists: true)

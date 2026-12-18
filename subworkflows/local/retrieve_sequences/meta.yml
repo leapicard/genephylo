@@ -27,7 +27,7 @@ input:
   - ch_blastdb:
       type: directory
       description: |
-        Channel containing the BLAST database folder
+        Dataflow value containing the BLAST database folder, used for every query
         Structure: [ val(meta), path(db) ]
   - val_blast_type:
       type: string

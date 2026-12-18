@@ -8,11 +8,7 @@
 include { PREPARE_BLASTDB } from '../subworkflows/local/prepare_blastdb/main'
 
 // INITIAL SEQUENCE RETRIEVAL
-include { BLAST_BLASTN } from '../modules/nf-core/blast/blastn/main'
-include { BLAST_TBLASTN } from '../modules/nf-core/blast/tblastn/main'
-include { GAWK as FILTER_BLASTEXTRACT } from '../modules/nf-core/gawk/main'
-include { BLAST_BLASTDBCMD } from '../modules/nf-core/blast/blastdbcmd/main'
-include { SEQKIT_RMDUP } from '../modules/nf-core/seqkit/rmdup/main'
+include { RETRIEVE_SEQUENCES } from '../subworkflows/local/retrieve_sequences/main'
 include { RENAME_SEQS } from '../modules/local/rename/seqs/main'
 
 // INITIAL ALIGNMENT AND TREE
@@ -81,45 +77,18 @@ workflow GENEPHYLO {
 	ch_blastdb = PREPARE_BLASTDB.out.db
 
 	//
-	// SUBWORKFLOW: run BLAST on target sequences (2 options)
+	// SUBWORKFLOW: run BLAST on target sequences and retrieve the unique hit sequences
 	//
 
-	ch_blast_in = ch_samplesheet.map { meta, fasta -> tuple(meta, file(fasta)) }
-	ch_blastdb_in = ch_blastdb.first()
-	ch_blast_out = channel.empty()
-
-	// 1. nt sequence: blastn
-	if ( params.blast_type == 'nt' ) {
-
-		BLAST_BLASTN( ch_blast_in, ch_blastdb_in, [], params.blast_taxids, [] )
-		ch_blast_out = BLAST_BLASTN.out.txt
-
-	}
-	// 2. aa sequence: tblastn
-	else if ( params.blast_type == 'aa' ) {
-
-		BLAST_TBLASTN( ch_blast_in, ch_blastdb_in )
-		ch_blast_out = BLAST_TBLASTN.out.txt
-
-	}
-
-	// get the first column of the blast results file
-	FILTER_BLASTEXTRACT (
-		ch_blast_out.map { meta, blastres -> tuple(meta, blastres, 'txt') },
-		file("${projectDir}/assets/awk/blastextract.awk", checkIfExists: true),
-		false
+	RETRIEVE_SEQUENCES (
+		ch_samplesheet.map { meta, fasta -> tuple(meta, file(fasta)) },
+		ch_blastdb,
+		params.blast_type,
+		params.blast_taxids,
+		file("${projectDir}/assets/awk/blastextract.awk", checkIfExists: true)
 	)
-	ch_accessions_out = FILTER_BLASTEXTRACT.out.output
-
-	ch_extract_in = ch_accessions_out.map { meta, batch_file ->
-		tuple(meta, null, batch_file)
-	}
-
-	BLAST_BLASTDBCMD(ch_extract_in, ch_blastdb_in)
-	ch_extract_out = BLAST_BLASTDBCMD.out.fasta
-
-	SEQKIT_RMDUP(ch_extract_out)
-	ch_rmdup = SEQKIT_RMDUP.out.fastx
+	ch_rmdup = RETRIEVE_SEQUENCES.out.fasta
+	ch_blast_out = RETRIEVE_SEQUENCES.out.blast
 
 	// rename sequences as SPECIES|GENE|ACCESSION, with the scientific names BLAST read from taxdb,
 	// or from the --blastdb_taxnames table when given

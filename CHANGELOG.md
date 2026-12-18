@@ -22,6 +22,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 
 - [#24](https://github.com/nf-core/genephylo/pull/24) - ETE modules report their version in the software versions report and use the Singularity image with Apptainer (@pmuskusv)
 - [#29](https://github.com/nf-core/genephylo/pull/29) - BLAST database preparation moved into the local subworkflow `PREPARE_BLASTDB` (@pmuskusv)
+- BLAST search, hit sequence extraction and deduplication moved into the local subworkflow `RETRIEVE_SEQUENCES`, which takes the search type, taxids and accession-extraction awk program as inputs (@leapicard)
 - Local gawk modules `FILTER_BLASTEXTRACT` and `FILTER_CLEANORFS` replaced by the nf-core `GAWK` module, with their programs in `assets/awk/` (@leapicard)
 - Species names now come from BLAST's `taxdb` (`-outfmt '6 sseqid staxids sscinames'`) instead of the ETE3 taxonomy database. `PREPARE_BLASTDB` places `taxdb` in the database folder for all three `--blastdb_option` values. `ETE_FILTER` is replaced by the Python-only `RENAME_SEQS`, and `ETE_TAXDB` and `--taxdump` are removed. This drops ete3, which fails to import under Python 3.13 (@leapicard)
 

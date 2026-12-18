@@ -1,0 +1,105 @@
+nextflow_pipeline {
+
+    name "Test pipeline in stub mode"
+    script "../main.nf"
+    tag "pipeline"
+    tag "stub"
+    options "-stub"
+
+    // Stub runs check that every BLAST database option connects to the rest of the pipeline,
+    // including those that download from NCBI and cannot be run for real in tests.
+    // Stub outputs are empty: only file names are snapshotted.
+
+    test("-profile test - stub") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+        }
+
+        then {
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_genephylo_software_mqc_versions.yml"),
+                    stable_path
+                ).match() }
+            )
+        }
+    }
+
+    test("-profile test --blastdb_option update - stub") {
+
+        when {
+            params {
+                outdir           = "$outputDir"
+                // NCBI database downloaded together with taxdb
+                blastdb_option   = 'update'
+                blastdb_taxnames = null
+            }
+        }
+
+        then {
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_genephylo_software_mqc_versions.yml"),
+                    stable_path
+                ).match() }
+            )
+        }
+    }
+
+    test("-profile test --blastdb_option current - stub") {
+
+        when {
+            // pipeline tests cannot build the database in a setup block: give an empty
+            // folder, which is enough in stub mode (the BLAST stubs do not read it)
+            // named apart from the parameter: a local variable of the same name would take the assignment
+            def existing_db = new File("$outputDir/existing_blastdb")
+            existing_db.mkdirs()
+            params {
+                outdir         = "$outputDir"
+                blastdb_option = 'current'
+                blastdb_dir    = existing_db.toString()
+            }
+        }
+
+        then {
+            // existing_blastdb/ is the empty folder given as input, not a pipeline output
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}', 'existing_blastdb'])
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_genephylo_software_mqc_versions.yml"),
+                    stable_path
+                ).match() }
+            )
+        }
+    }
+
+    test("-profile test --blastdb_option build, taxdb from NCBI - stub") {
+
+        when {
+            params {
+                outdir           = "$outputDir"
+                // custom database without a names table: taxdb is downloaded and added to it
+                blastdb_taxnames = null
+            }
+        }
+
+        then {
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_genephylo_software_mqc_versions.yml"),
+                    stable_path
+                ).match() }
+            )
+        }
+    }
+}

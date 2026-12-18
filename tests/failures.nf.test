@@ -1,0 +1,56 @@
+nextflow_pipeline {
+
+    name "Test pipeline parameter validation"
+    script "../main.nf"
+    tag "pipeline"
+    tag "failures"
+
+    // Each test gives one invalid parameter and checks that the pipeline stops
+    // with a schema validation error naming that parameter.
+
+    test("-profile test --blastdb_option invalid - fails") {
+
+        when {
+            params {
+                outdir         = "$outputDir"
+                blastdb_option = 'invalid'
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('--blastdb_option (invalid)')
+        }
+    }
+
+    test("-profile test --blast_type invalid - fails") {
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                blast_type = 'invalid'
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('--blast_type (invalid)')
+        }
+    }
+
+    test("-profile test --input not a CSV - fails") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                // a FASTA file in place of the samplesheet (full URL: params from the test profile are not visible here)
+                input  = 'https://raw.githubusercontent.com/nf-core/test-datasets/genephylo/testdata/blastquery/TSTG1_nt.fasta'
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('--input (')
+        }
+    }
+}

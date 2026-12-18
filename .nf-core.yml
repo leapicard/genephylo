@@ -1,4 +1,6 @@
-lint: {}
+lint:
+  nf_test_content:
+    - tests/failures.nf.test
 nf_core_version: 4.2.2
 repository_type: pipeline
 template:

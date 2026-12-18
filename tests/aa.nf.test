@@ -1,0 +1,58 @@
+nextflow_pipeline {
+
+    name "Test pipeline with protein queries"
+    script "../main.nf"
+    tag "pipeline"
+    tag "aa"
+
+    test("-profile test --blast_type aa") {
+
+        when {
+            params {
+                outdir     = "$outputDir"
+                // protein queries: tblastn against the nucleotide database
+                // params from the test profile are not visible here: give the full URL
+                input      = 'https://raw.githubusercontent.com/nf-core/test-datasets/genephylo/samplesheet/v1.0/test_samplesheet_aa.csv'
+                blast_type = 'aa'
+            }
+        }
+
+        then {
+            // stable_path: All files + folders in ${params.outdir}/ with a stable path (including file name)
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            // stable_content: All files in ${params.outdir}/ with stable content
+            def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
+            // Outputs left out of stable_content by tests/.nftignore vary between runs (dates, timings,
+            // last decimals of branch lengths): check the parts of them that stay the same instead
+            def outputs_in = { dir, suffix ->
+                new File("${params.outdir}/${dir}").listFiles().findAll { output -> output.name.endsWith(suffix) }.sort { output -> output.name }
+            }
+            def all_contain = { outputs, text -> !outputs.isEmpty() && outputs.every { output -> output.text.contains(text) } }
+            def blastdb_info = new groovy.json.JsonSlurper().parse(outputs_in('blast/BLASTDB', '.njs')[0])
+            def unstable_outputs = [
+                // BLAST database metadata, without its date
+                blastdb      : blastdb_info.subMap(['dbtype', 'number-of-sequences', 'number-of-letters', 'number-of-taxids']),
+                // final trees without branch lengths
+                iqtree_trees : outputs_in('final', '.treefile').collectEntries { tree -> [ (tree.name): tree.text.trim().replaceAll(/:[-0-9.eE]+/, '') ] },
+                // substitution model chosen by ModelFinder
+                iqtree_models: outputs_in('final', '.iqtree').collectEntries { report -> [ (report.name): report.readLines().find { line -> line.startsWith('Best-fit model') } ] }
+            ]
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_genephylo_software_mqc_versions.yml"),
+                    // All stable path name, with a relative path
+                    stable_path,
+                    // All files with stable contents
+                    stable_content,
+                    // Stable parts of the files with varying contents
+                    unstable_outputs
+                ).match() },
+                { assert all_contain(outputs_in('final', '.log'), 'Date and Time:') },
+                { assert all_contain(outputs_in('initial', '_fasttree_tree.log'), 'TreeCompleted') },
+                { assert all_contain(outputs_in('isosel', '_isosel.log'), 'End of the IsoSel run') }
+            )
+        }
+    }
+}

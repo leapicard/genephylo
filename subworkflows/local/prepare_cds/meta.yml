@@ -11,6 +11,7 @@ keywords:
   - rename
   - species
 components:
+  - rename/seqs
   - td2/longorfs
   - gawk
 input:

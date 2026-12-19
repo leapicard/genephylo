@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "build_gene_tree"
+description: |
+  Align the CDS of each gene with MAFFT and build an initial gene tree from the
+  alignment with FastTree.
+keywords:
+  - alignment
+  - mafft
+  - phylogeny
+  - fasttree
+  - gene tree
+components:
+  - mafft/align
+  - fasttree
+input:
+  - ch_fasta:
+      type: file
+      description: |
+        Channel containing the CDS to align, one per sequence
+        Structure: [ val(meta), path(fasta) ]
+      pattern: "*.{fa,fasta}"
+output:
+  - tree:
+      type: file
+      description: |
+        Channel containing the initial gene tree
+        Structure: [ val(meta), path(nwk) ]
+      pattern: "*.nwk"
+authors:
+  - "@leapicard"
+maintainers:
+  - "@leapicard"

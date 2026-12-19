@@ -12,8 +12,7 @@ include { RETRIEVE_SEQUENCES } from '../subworkflows/local/retrieve_sequences/ma
 include { PREPARE_CDS } from '../subworkflows/local/prepare_cds/main'
 
 // INITIAL ALIGNMENT AND TREE
-include { MAFFT_ALIGN as MAFFT_INITIAL } from '../modules/nf-core/mafft/align/main'
-include { FASTTREE } from '../modules/nf-core/fasttree/main'
+include { BUILD_GENE_TREE } from '../subworkflows/local/build_gene_tree/main'
 
 // DUPLICATION AND ISOFORMS
 include { TREERECS } from '../modules/nf-core/treerecs/main'
@@ -104,20 +103,12 @@ workflow GENEPHYLO {
 	ch_aln_in = PREPARE_CDS.out.fasta
 
 	//
-	// SUBWORKFLOW: phylo
+	// SUBWORKFLOW: align the CDS and build the initial gene tree
 	//
 
-	// build initial alignment
-	MAFFT_INITIAL (
-		ch_aln_in, [ [:], [] ], [ [:], [] ], [ [:], [] ], [ [:], [] ], [ [:], [] ], false
-		)
+	BUILD_GENE_TREE ( ch_aln_in )
 
-	ch_mafft_out = MAFFT_INITIAL.out.fas
-
-	// build initial phylogenetic tree
-	FASTTREE ( ch_mafft_out )
-
-	ch_fasttree_out = FASTTREE.out.phylogeny
+	ch_fasttree_out = BUILD_GENE_TREE.out.tree
 	ch_treerecs_in = ch_fasttree_out.map { meta, tree ->
 		tuple(meta, tree, params.species_tree)
 	}

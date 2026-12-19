@@ -633,9 +633,6 @@
     "-profile test --blastdb_option build, taxdb from NCBI - stub": {
         "content": [
             {
-                "BLASTDB_ADDTAXDB": {
-                    "blast": "2.17.0+"
-                },
                 "BLAST_BLASTDBCMD": {
                     "blastdbcmd": "2.17.0+"
                 },
@@ -850,7 +847,7 @@
                 "stats/TSTG2_seqkit_stats.tsv"
             ]
         ],
-        "timestamp": "2026-12-18T08:01:53.867523828",
+        "timestamp": "2026-12-19T16:51:15.507800724",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"

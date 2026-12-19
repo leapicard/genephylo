@@ -51,7 +51,7 @@ The search itself is tuned with `--blast_identity`, `--blast_coverage`, `--blast
 
 Each BLAST hit is renamed `SPECIES|GENE|ACCESSION`, where `SPECIES` is a code built from the scientific name of the hit's taxid (see [Species tree](#species-tree)). The scientific names come from one of two sources:
 
-- **NCBI's BLAST taxonomy files (`taxdb`), the default.** They must sit next to the database. The pipeline downloads them at runtime: with the database for `update`, and separately for `build`, or for `current` when the database folder does not already contain `taxdb.btd` and `taxdb.bti`. To avoid the download, for example on compute nodes without internet access or to keep the same taxonomy across runs, download [`taxdb.tar.gz`](https://ftp.ncbi.nlm.nih.gov/blast/db/taxdb.tar.gz), extract it into a folder and pass that folder with `--blastdb_taxdb`.
+- **NCBI's BLAST taxonomy files (`taxdb`), the default.** The pipeline downloads them at runtime: with the database for `update`, and separately for `build`, or for `current` when the database folder does not already contain `taxdb.btd` and `taxdb.bti`. A local copy given with `--blastdb_taxdb` is used instead, even when the database folder holds its own. To avoid the download, for example on compute nodes without internet access or to keep the same taxonomy across runs, download [`taxdb.tar.gz`](https://ftp.ncbi.nlm.nih.gov/blast/db/taxdb.tar.gz), extract it into a folder and pass that folder with `--blastdb_taxdb`.
 - **A table of names, with `--blastdb_taxnames`.** A two-column, tab-separated file of taxid and scientific name. `taxdb` is then not used at all. This suits custom databases (`build`), where the taxids of `--blastdb_buildmap` are known:
 
   ```tsv title="taxid_names.tsv"

@@ -86,7 +86,7 @@ nextflow_pipeline {
         when {
             params {
                 outdir           = "$outputDir"
-                // custom database without a names table: taxdb is downloaded and added to it
+                // custom database without a names table: taxdb is downloaded separately
                 blastdb_taxnames = null
             }
         }

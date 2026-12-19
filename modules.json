@@ -7,12 +7,12 @@
                 "nf-core": {
                     "blast/blastdbcmd": {
                         "branch": "master",
-                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+                        "git_sha": "9d07c408cb1e19af8b033c43fe8d23dc4635163d",
                         "installed_by": ["modules"]
                     },
                     "blast/blastn": {
                         "branch": "master",
-                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+                        "git_sha": "9d07c408cb1e19af8b033c43fe8d23dc4635163d",
                         "installed_by": ["modules"]
                     },
                     "blast/makeblastdb": {
@@ -22,7 +22,7 @@
                     },
                     "blast/tblastn": {
                         "branch": "master",
-                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+                        "git_sha": "9d07c408cb1e19af8b033c43fe8d23dc4635163d",
                         "installed_by": ["modules"]
                     },
                     "blast/updateblastdb": {

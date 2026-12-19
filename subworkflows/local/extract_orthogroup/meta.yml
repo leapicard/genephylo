@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "extract_orthogroup"
+description: |
+  Reconcile each gene tree with the species tree using Treerecs, select the
+  orthogroup holding the gene of interest, and extract the CDS of that
+  orthogroup with SeqKit.
+keywords:
+  - orthology
+  - orthogroup
+  - reconciliation
+  - treerecs
+  - phylogeny
+components:
+  - treerecs
+  - filter/orthogroup
+  - seqkit/grep
+input:
+  - ch_tree:
+      type: file
+      description: |
+        Channel containing the gene tree
+        Structure: [ val(meta), path(nwk) ]
+      pattern: "*.nwk"
+  - ch_fasta:
+      type: file
+      description: |
+        Channel containing the CDS used to build the gene tree, one per sequence,
+        named SPECIES|GENE|ACCESSION
+        Structure: [ val(meta), path(fasta) ]
+      pattern: "*.{fa,fasta}"
+  - val_species_tree:
+      type: file
+      description: |
+        Species tree in Newick format, with leaves named by the species codes
+        used in the sequence names
+      pattern: "*.{nwk,newick,tree}"
+output:
+  - fasta:
+      type: file
+      description: |
+        Channel containing the CDS of the orthogroup holding the gene of interest
+        Structure: [ val(meta), path(fa) ]
+      pattern: "*.fa"
+authors:
+  - "@leapicard"
+maintainers:
+  - "@leapicard"

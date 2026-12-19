@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "select_isoforms"
+description: |
+  Keep one sequence per species in an orthogroup: translate the CDS with SeqKit,
+  map each sequence to its species, select the best-aligned isoform of each
+  species with IsoSel, and extract the CDS of the selected sequences.
+keywords:
+  - isoform
+  - isosel
+  - orthogroup
+  - seqkit
+  - translate
+components:
+  - seqkit/translate
+  - gawk
+  - isosel
+  - seqkit/seq
+  - seqkit/grep
+input:
+  - ch_fasta:
+      type: file
+      description: |
+        Channel containing the CDS of the orthogroup, named SPECIES|GENE|ACCESSION
+        Structure: [ val(meta), path(fasta) ]
+      pattern: "*.{fa,fasta}"
+  - val_buildmap_program:
+      type: file
+      description: |
+        awk program that maps each sequence to its species, giving the isoform
+        table IsoSel reads.
+      pattern: "*.awk"
+output:
+  - fasta:
+      type: file
+      description: |
+        Channel containing the CDS of the selected isoforms, one per species
+        Structure: [ val(meta), path(fa) ]
+      pattern: "*.fa"
+authors:
+  - "@leapicard"
+maintainers:
+  - "@leapicard"

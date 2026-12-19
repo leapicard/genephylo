@@ -19,9 +19,7 @@ include { EXTRACT_ORTHOGROUP } from '../subworkflows/local/extract_orthogroup/ma
 include { SELECT_ISOFORMS } from '../subworkflows/local/select_isoforms/main'
 
 // FINAL ALIGNMENT AND TREE
-include { MAFFT_ALIGN as MAFFT_FINAL } from '../modules/nf-core/mafft/align/main'
-include { MACSE_REFINEALIGNMENT } from '../modules/nf-core/macse/refinealignment/main'
-include { IQTREE } from '../modules/nf-core/iqtree/main'
+include { INFER_PHYLOGENY } from '../subworkflows/local/infer_phylogeny/main'
 
 // REPORTING
 include { SEQKIT_STATS } from '../modules/nf-core/seqkit/stats/main'
@@ -125,22 +123,12 @@ workflow GENEPHYLO {
 	)
 	ch_isosel_out = SELECT_ISOFORMS.out.fasta
 
-	MAFFT_FINAL (
-		ch_isosel_out, [ [:], [] ], [ [:], [] ], [ [:], [] ], [ [:], [] ], [ [:], [] ], false
-		)
+	//
+	// SUBWORKFLOW: final alignment, codon-aware refinement with MACSE and final phylogeny with IQ-TREE
+	//
 
-	ch_macse_in = MAFFT_FINAL.out.fas
-
-	MACSE_REFINEALIGNMENT ( ch_macse_in )
-
-	ch_macse_out = MACSE_REFINEALIGNMENT.out.nt
-
-	ch_iqtree_in = ch_macse_out
-		.map { meta, alignment -> tuple(meta, alignment, []) }
-
-	IQTREE (
-	 	ch_iqtree_in, [], [], [], [], [], [], [], [], [], [], [], []
-	 	)
+	INFER_PHYLOGENY ( ch_isosel_out )
+	ch_macse_out = INFER_PHYLOGENY.out.alignment
 
 	//
 	// MODULE: number and length of the sequences kept at each step, one table per gene

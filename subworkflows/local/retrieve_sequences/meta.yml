@@ -29,6 +29,13 @@ input:
       description: |
         Dataflow value containing the BLAST database folder, used for every query
         Structure: [ val(meta), path(db) ]
+  - ch_taxdb:
+      type: directory
+      description: |
+        Dataflow value containing a one-item list with the folder holding BLAST's
+        taxdb.btd and taxdb.bti, or an empty list when the species names do not
+        come from taxdb
+        Structure: [ path(taxdb) ] or []
   - val_blast_type:
       type: string
       description: |

@@ -31,6 +31,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 - [#35](https://github.com/nf-core/genephylo/pull/35) - Sequence renaming, ORF search and longest-ORF selection moved into the local subworkflow `PREPARE_CDS`, which takes the taxid/scientific name table and the ORF-cleaning awk program as inputs and uses Nextflow static types (@leapicard)
 - [#36](https://github.com/nf-core/genephylo/pull/36) - Initial MAFFT alignment and FastTree gene tree moved into the local subworkflow `BUILD_GENE_TREE`, which uses Nextflow static types (@leapicard)
 - [#37](https://github.com/nf-core/genephylo/pull/37) - Tree reconciliation with Treerecs, orthogroup selection and orthogroup CDS extraction moved into the local subworkflow `EXTRACT_ORTHOGROUP`, which takes the species tree as an input and uses Nextflow static types (@leapicard)
+- [#38](https://github.com/nf-core/genephylo/pull/38) - Isoform selection (translation, species map, IsoSel and CDS extraction) moved into the local subworkflow `SELECT_ISOFORMS`, which takes the species-map awk program as an input and uses Nextflow static types (@leapicard)
 
 ### `Fixed`
 

@@ -16,11 +16,7 @@ include { BUILD_GENE_TREE } from '../subworkflows/local/build_gene_tree/main'
 
 // DUPLICATION AND ISOFORMS
 include { EXTRACT_ORTHOGROUP } from '../subworkflows/local/extract_orthogroup/main'
-include { SEQKIT_TRANSLATE } from '../modules/nf-core/seqkit/translate/main'
-include { GAWK as ISOSEL_BUILDMAP } from '../modules/nf-core/gawk/main'
-include { ISOSEL } from '../modules/nf-core/isosel/main'
-include { SEQKIT_SEQ as ISOSEL_IDS } from '../modules/nf-core/seqkit/seq/main'
-include { SEQKIT_GREP as SEQKIT_GREP_ISOSEL } from '../modules/nf-core/seqkit/grep/main'
+include { SELECT_ISOFORMS } from '../subworkflows/local/select_isoforms/main'
 
 // FINAL ALIGNMENT AND TREE
 include { MAFFT_ALIGN as MAFFT_FINAL } from '../modules/nf-core/mafft/align/main'
@@ -119,36 +115,15 @@ workflow GENEPHYLO {
 	)
 	ch_orthogroup_out = EXTRACT_ORTHOGROUP.out.fasta
 
-	// isoform selection: keep the best-aligned sequence of each species with IsoSel
+	//
+	// SUBWORKFLOW: keep the best-aligned isoform of each species with IsoSel
+	//
 
-	// IsoSel works on proteins: translate the orthogroup CDS
-	SEQKIT_TRANSLATE ( ch_orthogroup_out )
-
-	// map each sequence to its species (first field of SPECIES|GENE|ACCESSION)
-	ISOSEL_BUILDMAP (
-		ch_orthogroup_out.map { meta, fasta -> tuple(meta, fasta, 'tsv') },
-		file("${projectDir}/assets/awk/isosel_buildmap.awk", checkIfExists: true),
-		false
+	SELECT_ISOFORMS (
+		ch_orthogroup_out,
+		file("${projectDir}/assets/awk/isosel_buildmap.awk", checkIfExists: true)
 	)
-
-	ch_isosel_in = SEQKIT_TRANSLATE.out.fastx
-		.join(ISOSEL_BUILDMAP.out.output)
-
-	ISOSEL ( ch_isosel_in )
-
-	// get the ids of the selected sequences and extract their CDS
-	ISOSEL_IDS ( ISOSEL.out.filtered_fasta )
-
-	ch_grep_isosel_in = ch_orthogroup_out
-		.join(ISOSEL_IDS.out.fastx)
-		.multiMap { meta, fasta, ids ->
-			sequence: tuple(meta, fasta)
-			pattern:  ids
-		}
-
-	SEQKIT_GREP_ISOSEL ( ch_grep_isosel_in.sequence, ch_grep_isosel_in.pattern, 'fa' )
-
-	ch_isosel_out = SEQKIT_GREP_ISOSEL.out.filter
+	ch_isosel_out = SELECT_ISOFORMS.out.fasta
 
 	MAFFT_FINAL (
 		ch_isosel_out, [ [:], [] ], [ [:], [] ], [ [:], [] ], [ [:], [] ], [ [:], [] ], false

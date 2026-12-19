@@ -99,6 +99,11 @@ workflow PIPELINE_INITIALISATION {
     )
 
     //
+    // Custom validation for pipeline parameters
+    //
+    validateInputParameters()
+
+    //
     // Create channel from input file provided through params.input
     //
 
@@ -179,6 +184,16 @@ workflow PIPELINE_COMPLETION {
     FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
+//
+// Check and validate pipeline parameters
+//
+def validateInputParameters() {
+    // taxdb and a names table are two sources of species names: the table would silently override taxdb
+    if (params.blastdb_taxdb && params.blastdb_taxnames) {
+        error("--blastdb_taxdb and --blastdb_taxnames cannot be used together: species names come either from BLAST's taxdb (--blastdb_taxdb) or from a table of names (--blastdb_taxnames). Remove one of them.")
+    }
+}
+
 //
 // Validate channels from input samplesheet
 //

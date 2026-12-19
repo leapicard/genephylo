@@ -5,8 +5,8 @@ nextflow_pipeline {
     tag "pipeline"
     tag "failures"
 
-    // Each test gives one invalid parameter and checks that the pipeline stops
-    // with a schema validation error naming that parameter.
+    // Each test gives an invalid parameter, or an invalid combination of parameters,
+    // and checks that the pipeline stops with an error naming it.
 
     test("-profile test --blastdb_option invalid - fails") {
 
@@ -51,6 +51,22 @@ nextflow_pipeline {
         then {
             assert workflow.failed
             assert (workflow.stdout + workflow.stderr).join('\n').contains('--input (')
+        }
+    }
+
+    test("-profile test --blastdb_taxdb with --blastdb_taxnames - fails") {
+
+        when {
+            params {
+                outdir        = "$outputDir"
+                // the test profile already gives --blastdb_taxnames; the folder is not read before the check
+                blastdb_taxdb = "$outputDir"
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('--blastdb_taxdb and --blastdb_taxnames cannot be used together')
         }
     }
 }

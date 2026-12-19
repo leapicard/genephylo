@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "prepare_blastdb"
+description: |
+  Prepare a BLAST database ready for searching, in one of three ways: download a
+  pre-formatted NCBI database (update), build a custom database from a FASTA file
+  (build), or use an existing database folder (current). Unless a taxid to
+  scientific name table is given, it also provides the folder holding the NCBI
+  taxonomy database (taxdb.btd and taxdb.bti), which the BLAST modules take as
+  a separate input to report species names (sscinames).
+keywords:
+  - blast
+  - database
+  - makeblastdb
+  - update_blastdb
+  - taxdb
+  - taxonomy
+components:
+  - blast/updateblastdb
+  - blast/makeblastdb
+input:
+  - val_blastdb_option:
+      type: string
+      description: |
+        How to obtain the database: 'update' (download from NCBI), 'build' (make a
+        custom database from a FASTA file) or 'current' (use an existing database).
+      enum:
+        - update
+        - build
+        - current
+  - val_blastdb_update:
+      type: string
+      description: |
+        Name of an NCBI pre-formatted database to download, e.g. 'refseq_rna'.
+        Used with 'update' only.
+  - val_blastdb_build:
+      type: string
+      description: |
+        Path to the FASTA file (optionally gzipped) to build a custom database from.
+        Used with 'build' only.
+  - val_blastdb_buildmap:
+      type: string
+      description: |
+        Path to a file mapping sequence identifiers to NCBI taxids, passed to
+        makeblastdb -taxid_map. Used with 'build' only.
+  - val_blastdb_dir:
+      type: string
+      description: |
+        Path to the folder of an existing BLAST database. Used with 'current' only.
+        If the folder already holds taxdb.btd and taxdb.bti, taxdb is not downloaded.
+  - val_blastdb_taxdb:
+      type: string
+      description: |
+        Optional path to a folder holding taxdb.btd and taxdb.bti. When not given,
+        taxdb is downloaded from NCBI, unless the existing database folder already
+        holds it.
+  - val_blastdb_taxnames:
+      type: string
+      description: |
+        Optional path to a taxid to scientific name table. When given, species names
+        are taken from this table rather than from taxdb, which is then neither
+        downloaded nor passed on.
+output:
+  - db:
+      type: directory
+      description: |
+        Value channel containing the BLAST database folder
+        Structure: [ val(meta), path(db) ]
+      pattern: "*"
+  - taxdb:
+      type: directory
+      description: |
+        Value channel containing a list with the folder holding taxdb.btd and
+        taxdb.bti (the local copy, the database folder, or a copy downloaded from
+        NCBI), or an empty list when a taxid to scientific name table is given
+        Structure: [ path(taxdb) ] or []
+      pattern: "*"
+authors:
+  - "@leapicard"
+  - "@pmuskusv"
+maintainers:
+  - "@leapicard"

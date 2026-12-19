@@ -23,8 +23,9 @@
 
 **nf-core/genephylo** is a bioinformatics pipeline that retrieves the orthologs of one or more genes of interest across species and builds codon-aware alignments and phylogenetic trees for them. Starting from one seed sequence per gene, it searches a BLAST database for homologs, assigns them to species, extracts their coding sequences, and uses gene/species tree reconciliation to isolate the orthogroup of each gene.
 
-<!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
-     workflows use the "tube map" design for that. See https://nf-co.re/docs/community/brand/workflow-schematics#examples for examples.   -->
+![nf-core/genephylo metro map](docs/images/nf-core-genephylo_metro_map_animated.svg)
+
+> In case the image above is not loading, please have a look at the [static version](docs/images/nf-core-genephylo_metro_map_light.png).
 
 1. Prepare a BLAST database: download one from NCBI, build one from your own sequences, or use an existing one ([`BLAST+`](https://blast.ncbi.nlm.nih.gov/))
 2. Search for homologs of each seed gene (`blastn` or `tblastn`) and retrieve their sequences ([`BLAST+`](https://blast.ncbi.nlm.nih.gov/)), removing duplicates ([`SeqKit`](https://bioinf.shenwei.me/seqkit/))

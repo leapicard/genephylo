@@ -1,0 +1,89 @@
+%%metro legend_logo: top
+%% legend_logo needs an nf-metro release after 3.3.0 (seqeralabs/nf-metro#2254): until one is out, render with commit 24fdfe4.
+%%metro logo: ../docs/images/nf-core-genephylo_logo_light.png | ../docs/images/nf-core-genephylo_logo_dark.png
+%%metro logo_scale: 2
+%%metro output: ../docs/images/nf-core-genephylo_metro_map.svg
+%%metro output: ../docs/images/nf-core-genephylo_metro_map_animated.svg | animate
+%%metro output: ../docs/images/nf-core-genephylo_metro_map_dark.png | mode=dark
+%%metro output: ../docs/images/nf-core-genephylo_metro_map_light.png | mode=light
+%%metro file: seeds_in | FASTA | Genes of interest
+%%metro dir: blastdb_in | BLAST DB | Existing, NCBI\nor custom
+%%metro file: species_tree_in | Species tree
+%%metro files: final_out | FASTA | Alignment\nand tree
+%%metro file: report_out | HTML | MultiQC
+%%metro line: main | One run per seed gene | #24B064
+%%metro process: blastdb_in | :BLAST_(UPDATEBLASTDB|TAXDB|MAKEBLASTDB)$
+%%metro process: blast | :(BLAST_BLASTN|BLAST_TBLASTN|FILTER_BLASTEXTRACT|BLAST_BLASTDBCMD|SEQKIT_RMDUP)$
+%%metro process: td2 | :(RENAME_SEQS|TD2_LONGORFS|FILTER_CLEANORFS)$
+%%metro process: mafft_initial | :MAFFT_INITIAL$
+%%metro process: fasttree | :FASTTREE$
+%%metro process: treerecs | :TREERECS$
+%%metro process: select_og | :(FILTER_ORTHOGROUP|EXTRACT_ORTHOGROUP:SEQKIT_GREP)$
+%%metro process: isosel | :(SEQKIT_TRANSLATE|ISOSEL_BUILDMAP|ISOSEL|ISOSEL_IDS|SEQKIT_GREP_ISOSEL)$
+%%metro process: mafft_final | :MAFFT_FINAL$
+%%metro process: macse | :MACSE_REFINEALIGNMENT$
+%%metro process: iqtree | :IQTREE$
+%%metro process: seqkit_stats | :SEQKIT_STATS$
+%%metro process: multiqc | :MULTIQC$
+%%metro x_spacing: 160
+%%metro font_scale: 1.25
+%%metro stroke_scale: 1.5
+%%metro grid: genetree | 0,0
+%%metro grid: orthogroup | 1,0
+%%metro grid: final | 1,1
+%%metro grid: report | 0,1
+
+graph LR
+    subgraph genetree [Homolog retrieval and gene tree]
+        seeds_in[ ]
+        blastdb_in[ ]
+        blast[BLAST+\nhomolog search]
+        td2[TD2\nlongest ORF]
+        mafft_initial[MAFFT]
+        fasttree[FastTree]
+
+        seeds_in -->|main| blast
+        blastdb_in -->|main| blast
+        blast -->|main| td2
+        td2 -->|main| mafft_initial
+        mafft_initial -->|main| fasttree
+    end
+
+    subgraph orthogroup [Orthogroup and isoform selection]
+        species_tree_in[ ]
+        treerecs[Treerecs\nreconciliation]
+        select_og[Select\northogroup]
+        isosel[IsoSel\nbest isoform]
+
+        species_tree_in -->|main| treerecs
+        treerecs -->|main| select_og
+        select_og -->|main| isosel
+    end
+
+    subgraph final [Final alignment and phylogeny]
+        %%metro direction: RL
+        mafft_final[MAFFT]
+        macse[MACSE\ncodon alignment]
+        iqtree[IQ-TREE\nmaximum likelihood]
+
+        mafft_final -->|main| macse
+        macse -->|main| iqtree
+    end
+
+    subgraph report [Reporting and final results]
+        %%metro direction: RL
+        seqkit_stats[SeqKit stats\nsequence counts]
+        multiqc[MultiQC]
+        report_out[ ]
+        final_out[ ]
+
+        seqkit_stats -->|main| multiqc
+        multiqc -->|main| report_out
+        multiqc -->|main| final_out
+    end
+
+    fasttree -->|main| treerecs
+    isosel -->|main| mafft_final
+    iqtree -->|main| seqkit_stats
+
+%%metro edits: v1.H4sIAAAAAAAA_4WQ7YqEIBSG7-X8Fqns01tZQqxOu0GTg0ozS3Tvq2xJxUB_9OVRH19dYOrFA61WYkZtBjUBB0YZjYAAdoM1wL8WUE-HH2pGYay0fheBPXEwiJ0Rg4cN9kqjO1NGNCJx5MaagOwt6gCLkmb1Su6szSiN7ZpP3iQrTl7G8kDvxeaJ7YBGWI14sVdV_KF2nKRFwME_ygZHYYYOT3Zv1diagxZk47pAELqFUb3g0hTbvemWOGh8Km2PBZMqp3lCWMVODdPUf8s_PWtH_Mapc4otcAgkSOPMHc6Ty6M9ZCw7GvvBilZOs_Sv2wKHQHbhAm_gvhD8bvMLeFzElY8_wMu0pNEarrrbnvt_X9d6_QP3yNRcrQIAAA

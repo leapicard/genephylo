@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "prepare_cds"
+description: |
+  Rename the BLAST hit sequences as SPECIES|GENE|ACCESSION, find their open
+  reading frames with TD2.LongOrfs, and keep the longest ORF of each sequence
+  with a cleaned sequence id.
+keywords:
+  - orf
+  - cds
+  - td2
+  - rename
+  - species
+components:
+  - td2/longorfs
+  - gawk
+input:
+  - ch_hits:
+      type: file
+      description: |
+        Channel containing the unique BLAST hit sequences, joined by meta with
+        the tabular BLAST results that hold the taxid and scientific name of each hit
+        Structure: [ val(meta), path(fasta), path(txt) ]
+      pattern: "*.{fa,fasta,txt}"
+  - ch_taxnames:
+      type: file
+      description: |
+        Dataflow value containing a one-item list with a taxid to scientific name
+        table, or an empty list when the species names come from BLAST's taxdb
+        Structure: [ path(taxnames) ] or []
+  - val_cleanorfs_program:
+      type: file
+      description: |
+        awk program that keeps the longest ORF of each sequence and cleans its id.
+      pattern: "*.awk"
+output:
+  - fasta:
+      type: file
+      description: |
+        Channel containing the CDS, one per sequence
+        Structure: [ val(meta), path(fasta) ]
+      pattern: "*.fasta"
+  - renamed:
+      type: file
+      description: |
+        Channel containing the hit sequences renamed SPECIES|GENE|ACCESSION
+        Structure: [ val(meta), path(fasta) ]
+      pattern: "*_filtered.fasta"
+authors:
+  - "@leapicard"
+maintainers:
+  - "@leapicard"

@@ -9,11 +9,9 @@ include { PREPARE_BLASTDB } from '../subworkflows/local/prepare_blastdb/main'
 
 // INITIAL SEQUENCE RETRIEVAL
 include { RETRIEVE_SEQUENCES } from '../subworkflows/local/retrieve_sequences/main'
-include { RENAME_SEQS } from '../modules/local/rename/seqs/main'
+include { PREPARE_CDS } from '../subworkflows/local/prepare_cds/main'
 
 // INITIAL ALIGNMENT AND TREE
-include { TD2_LONGORFS } from '../modules/nf-core/td2/longorfs/main'
-include { GAWK as FILTER_CLEANORFS } from '../modules/nf-core/gawk/main'
 include { MAFFT_ALIGN as MAFFT_INITIAL } from '../modules/nf-core/mafft/align/main'
 include { FASTTREE } from '../modules/nf-core/fasttree/main'
 
@@ -91,28 +89,19 @@ workflow GENEPHYLO {
 	ch_rmdup = RETRIEVE_SEQUENCES.out.fasta
 	ch_blast_out = RETRIEVE_SEQUENCES.out.blast
 
-	// rename sequences as SPECIES|GENE|ACCESSION, with the scientific names BLAST read from taxdb,
-	// or from the --blastdb_taxnames table when given
-	ch_taxnames = params.blastdb_taxnames
-		? channel.value(file(params.blastdb_taxnames, checkIfExists: true))
-		: channel.value([])
-	RENAME_SEQS( ch_rmdup.join(ch_blast_out), ch_taxnames )
+	//
+	// SUBWORKFLOW: rename the hit sequences and keep the longest ORF of each one
+	//
 
-	ch_orf_in = RENAME_SEQS.out.fasta
-
-	TD2_LONGORFS(ch_orf_in, [ [:], [], [] ], [ [:], [] ])
-
-	// keep only the CDS file (longest_orfs.cds) from the TD2.LongOrfs outputs
-	ch_orf_cds = TD2_LONGORFS.out.orfs
-		.map { meta, files -> tuple(meta, files.find { file -> file.name.endsWith('.cds') }) }
-
-	// keep the longest ORF for each sequence and clean the sequence ids
-	FILTER_CLEANORFS (
-		ch_orf_cds.map { meta, cds -> tuple(meta, cds, 'fasta') },
-		file("${projectDir}/assets/awk/cleanorfs.awk", checkIfExists: true),
-		false
+	// species names come from BLAST's taxdb, or from the --blastdb_taxnames table when given
+	PREPARE_CDS (
+		ch_rmdup.join(ch_blast_out),
+		params.blastdb_taxnames
+			? channel.value([ file(params.blastdb_taxnames, checkIfExists: true) ])
+			: channel.value([]),
+		file("${projectDir}/assets/awk/cleanorfs.awk", checkIfExists: true)
 	)
-	ch_aln_in = FILTER_CLEANORFS.out.output
+	ch_aln_in = PREPARE_CDS.out.fasta
 
 	//
 	// SUBWORKFLOW: phylo
@@ -207,7 +196,7 @@ workflow GENEPHYLO {
 	//
 	ch_seqkit_stats_in = ch_rmdup
 		.mix(
-			RENAME_SEQS.out.fasta,
+			PREPARE_CDS.out.renamed,
 			ch_aln_in,
 			ch_orthogroup_out,
 			ch_isosel_out,

@@ -15,9 +15,7 @@ include { PREPARE_CDS } from '../subworkflows/local/prepare_cds/main'
 include { BUILD_GENE_TREE } from '../subworkflows/local/build_gene_tree/main'
 
 // DUPLICATION AND ISOFORMS
-include { TREERECS } from '../modules/nf-core/treerecs/main'
-include { FILTER_ORTHOGROUP } from '../modules/local/filter/orthogroup/main'
-include { SEQKIT_GREP } from '../modules/nf-core/seqkit/grep/main'
+include { EXTRACT_ORTHOGROUP } from '../subworkflows/local/extract_orthogroup/main'
 include { SEQKIT_TRANSLATE } from '../modules/nf-core/seqkit/translate/main'
 include { GAWK as ISOSEL_BUILDMAP } from '../modules/nf-core/gawk/main'
 include { ISOSEL } from '../modules/nf-core/isosel/main'
@@ -109,30 +107,17 @@ workflow GENEPHYLO {
 	BUILD_GENE_TREE ( ch_aln_in )
 
 	ch_fasttree_out = BUILD_GENE_TREE.out.tree
-	ch_treerecs_in = ch_fasttree_out.map { meta, tree ->
-		tuple(meta, tree, params.species_tree)
-	}
 
-	// tree reconciliation to identify orthogroups
+	//
+	// SUBWORKFLOW: reconcile the gene tree with the species tree and extract the orthogroup of the gene
+	//
 
-	TREERECS ( ch_treerecs_in )
-
-	ch_treerecs_out = TREERECS.out.rectree
-
-	// extract the orthogroup for the gene of interest
-
-	FILTER_ORTHOGROUP ( ch_treerecs_out )
-
-	ch_grep_in = ch_aln_in
-		.join(FILTER_ORTHOGROUP.out.ids)
-		.multiMap { meta, fasta, ids ->
-			sequence: tuple(meta, fasta)
-			pattern:  ids
-		}
-
-	SEQKIT_GREP ( ch_grep_in.sequence, ch_grep_in.pattern, 'fa' )
-
-	ch_orthogroup_out = SEQKIT_GREP.out.filter
+	EXTRACT_ORTHOGROUP (
+		ch_fasttree_out,
+		ch_aln_in,
+		file(params.species_tree, checkIfExists: true)
+	)
+	ch_orthogroup_out = EXTRACT_ORTHOGROUP.out.fasta
 
 	// isoform selection: keep the best-aligned sequence of each species with IsoSel
 

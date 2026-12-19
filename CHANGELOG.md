@@ -18,6 +18,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 - [#31](https://github.com/nf-core/genephylo/pull/31) - `--blastdb_taxdb` to give a local copy of NCBI's BLAST `taxdb` (@leapicard)
 - [#31](https://github.com/nf-core/genephylo/pull/31) - `--blastdb_taxnames` to name species from a taxid/scientific name table instead of `taxdb`, which is then not used; the test profile uses it, so it no longer downloads `taxdb` (@leapicard)
 - [#32](https://github.com/nf-core/genephylo/pull/32) - Pipeline nf-tests for amino-acid queries (`--blast_type aa`), stub runs for each `--blastdb_option` and parameter validation failures (@leapicard)
+- [#39](https://github.com/nf-core/genephylo/pull/39) - Metro map of the pipeline made with [nf-metro](https://github.com/seqeralabs/nf-metro) (`assets/metro_map.mmd`, rendered to static and animated SVGs and light and dark PNGs in `docs/images/`), shown in the README and set as `manifest.diagram` (@leapicard)
 
 ### `Changed`
 

@@ -34,9 +34,11 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 - [#37](https://github.com/nf-core/genephylo/pull/37) - Tree reconciliation with Treerecs, orthogroup selection and orthogroup CDS extraction moved into the local subworkflow `EXTRACT_ORTHOGROUP`, which takes the species tree as an input and uses Nextflow static types (@leapicard)
 - [#38](https://github.com/nf-core/genephylo/pull/38) - Isoform selection (translation, species map, IsoSel and CDS extraction) moved into the local subworkflow `SELECT_ISOFORMS`, which takes the species-map awk program as an input and uses Nextflow static types (@leapicard)
 - [#40](https://github.com/nf-core/genephylo/pull/40) - Final MAFFT alignment, MACSE codon-aware refinement and IQ-TREE phylogeny moved into the local subworkflow `INFER_PHYLOGENY`, which uses Nextflow static types (@leapicard)
+- [#41](https://github.com/nf-core/genephylo/pull/41) - Resource requirements tailored in `conf/base.config`: less memory for MAFFT, one CPU for the single-threaded MACSE, FastTree, Treerecs and blastdbcmd, and a longer time limit for MACSE (@leapicard)
 
 ### `Fixed`
 
+- [#41](https://github.com/nf-core/genephylo/pull/41) - IQ-TREE now gets the `process_high` resources: the `label` set on it in `conf/modules.config` had no effect, so it ran with `process_medium` (@leapicard)
 - [#28](https://github.com/nf-core/genephylo/pull/28) - `ETE_TAXDB` now builds the taxonomy database from `--taxdump` when given, instead of always downloading it (@pmuskusv)
 
 ### `Dependencies`

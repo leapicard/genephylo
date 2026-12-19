@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "infer_phylogeny"
+description: |
+  Align the CDS of the selected isoforms with MAFFT, refine the alignment codon
+  by codon with MACSE, and infer the final phylogeny from it with IQ-TREE.
+keywords:
+  - alignment
+  - mafft
+  - macse
+  - codon
+  - phylogeny
+  - iqtree
+components:
+  - mafft/align
+  - macse/refinealignment
+  - iqtree
+input:
+  - ch_fasta:
+      type: file
+      description: |
+        Channel containing the CDS of the selected isoforms, one per species
+        Structure: [ val(meta), path(fasta) ]
+      pattern: "*.{fa,fasta}"
+output:
+  - alignment:
+      type: file
+      description: |
+        Channel containing the codon-aware alignment refined by MACSE, in nucleotides
+        Structure: [ val(meta), path(fas) ]
+      pattern: "*_NT.{fa,fas,fasta,aln}"
+  - tree:
+      type: file
+      description: |
+        Channel containing the final phylogeny inferred by IQ-TREE
+        Structure: [ val(meta), path(treefile) ]
+      pattern: "*.treefile"
+authors:
+  - "@leapicard"
+maintainers:
+  - "@leapicard"

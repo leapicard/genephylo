@@ -27,6 +27,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 - [#31](https://github.com/nf-core/genephylo/pull/31) - Species names now come from BLAST's `taxdb` (`-outfmt '6 sseqid staxids sscinames'`) instead of the ETE3 taxonomy database. `PREPARE_BLASTDB` places `taxdb` in the database folder for all three `--blastdb_option` values. `ETE_FILTER` is replaced by the Python-only `RENAME_SEQS`, and `ETE_TAXDB` and `--taxdump` are removed. This drops ete3, which fails to import under Python 3.13 (@leapicard)
 - [#33](https://github.com/nf-core/genephylo/pull/33) - BLAST search, hit sequence extraction and deduplication moved into the local subworkflow `RETRIEVE_SEQUENCES`, which takes the search type, taxids and accession-extraction awk program as inputs and uses Nextflow static types (@leapicard)
 - [#34](https://github.com/nf-core/genephylo/pull/34) - nf-core BLAST modules updated: `BLAST_BLASTN`, `BLAST_TBLASTN` and `BLAST_BLASTDBCMD` take the `taxdb` folder as a separate input. `PREPARE_BLASTDB` now emits it next to the database instead of copying it into the database folder, so the local `BLASTDB_ADDTAXDB` module is removed; the subworkflow uses Nextflow static types (@leapicard)
+- [#34](https://github.com/nf-core/genephylo/pull/34) - The pipeline stops if `--blastdb_taxdb` and `--blastdb_taxnames` are both given, instead of silently ignoring `--blastdb_taxdb` (@leapicard)
 
 ### `Fixed`
 

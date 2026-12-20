@@ -55,6 +55,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 ### `Dependencies`
 
 - [#16](https://github.com/nf-core/genephylo/pull/16), [#18](https://github.com/nf-core/genephylo/pull/18), [#26](https://github.com/nf-core/genephylo/pull/26) - Updated pipeline template to [nf-core/tools 4.2.2](https://github.com/nf-core/tools/releases/tag/4.2.2) (minimum Nextflow `26.04.0`, nf-schema `3.0.0`)
+- [#48](https://github.com/nf-core/genephylo/pull/48) - nf-core modules `fasttree` (FastTree 2.1.10 → 2.2.0), `iqtree` (IQ-TREE 3.1.3 → 3.1.4), `macse/refinealignment` and `blast/makeblastdb` updated to Seqera (Wave) community containers (@leapicard)
 
 ### `Deprecated`
 

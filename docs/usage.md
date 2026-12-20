@@ -87,7 +87,7 @@ TD2 keeps the open reading frames of at least `--min_orf_length` amino acids (90
 
 ## Orthogroup and isoform selection
 
-Treerecs reconciles the FastTree gene tree with the species tree. FastTree gives each branch a local support between 0 and 1. With `--treerecs_threshold`, Treerecs first contracts the branches with a lower support, then resolves them with the fewest duplications and losses, so that poorly supported branches do not add duplications that split the orthogroup. By default, no branch is contracted.
+Treerecs reconciles the FastTree gene tree with the species tree. FastTree gives each branch a local support between 0 and 1. With `--treerecs_threshold`, Treerecs first contracts the branches with a lower support, then resolves them with the fewest duplications and losses, so that poorly supported branches do not add duplications that split the orthogroup. When several resolutions are equally good, Treerecs picks one at random, so the reconciled tree, and possibly the orthogroup, can change from one run to the next. By default, no branch is contracted.
 
 IsoSel then keeps one isoform per species in the orthogroup. With `--skip_isoform_selection`, every sequence of the orthogroup goes into the final alignment and tree, which may then hold several sequences per species. Use it when the database holds one isoform per gene.
 
@@ -101,7 +101,7 @@ IQ-TREE picks the best-fit substitution model with ModelFinder, unless `--iqtree
 | `--iqtree_ufboot` | ultrafast bootstrap, number of replicates (`-B`, at least 1000)                    | 1000    |
 | `--iqtree_abayes` | approximate Bayes test (`--abayes`), added between the SH-aLRT and UFBoot supports | off     |
 
-Set `--iqtree_alrt` or `--iqtree_ufboot` to 0 to leave that support out. IQ-TREE runs with a fixed random seed, so that a rerun gives the same tree and supports.
+Set `--iqtree_alrt` or `--iqtree_ufboot` to 0 to leave that support out. IQ-TREE runs with a fixed random seed, so that a rerun gives the same tree. The supports can still vary slightly from one run to the next (by a few points for UFBoot), as IQ-TREE picks its number of threads at run time.
 
 > [!NOTE]
 > These options reach IQ-TREE through `ext.args`. Setting `ext.args` for `IQTREE` in a custom config (see [Custom Tool Arguments](#custom-tool-arguments)) replaces them: give the model, supports and seed there too.

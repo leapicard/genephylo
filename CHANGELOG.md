@@ -47,6 +47,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 
 ### `Fixed`
 
+- [#49](https://github.com/nf-core/genephylo/pull/49) - nf-tests that varied between runs: the `options` test no longer compares the Treerecs output and the orthogroup id file by MD5, as Treerecs resolves the branches contracted by `--treerecs_threshold` at random (it has no seed), and checks the sorted orthogroup ids instead. The final trees are snapshotted without their supports, which vary between runs as the nf-core `iqtree` module runs `-nt AUTO` (the `.splits.nex` files are no longer compared); each test checks instead that every internal branch has supports of the expected form. `docs/usage.md` no longer says that the supports are the same on a rerun, and says that `--treerecs_threshold` results can vary (@leapicard)
 - [#43](https://github.com/nf-core/genephylo/pull/43) - `--blast_taxids` is now passed to `tblastn` as well (`--blast_type aa`), through `ext.args`, and a single taxid is accepted: on the command line it is read as a number, which the schema rejected (@leapicard)
 - [#42](https://github.com/nf-core/genephylo/pull/42) - The pipeline stops at startup with a clear error when the samplesheet repeats a gene `id` (outputs would overwrite each other), when `--species_tree` is missing, or when the inputs of the chosen `--blastdb_option` are missing (`--blastdb_update`, `--blastdb_build` and `--blastdb_buildmap`, or `--blastdb_dir`). The example samplesheet no longer repeats an `id` (@leapicard)
 - [#41](https://github.com/nf-core/genephylo/pull/41) - IQ-TREE now gets the `process_high` resources: the `label` set on it in `conf/modules.config` had no effect, so it ran with `process_medium` (@leapicard)
@@ -56,6 +57,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 
 - [#16](https://github.com/nf-core/genephylo/pull/16), [#18](https://github.com/nf-core/genephylo/pull/18), [#26](https://github.com/nf-core/genephylo/pull/26) - Updated pipeline template to [nf-core/tools 4.2.2](https://github.com/nf-core/tools/releases/tag/4.2.2) (minimum Nextflow `26.04.0`, nf-schema `3.0.0`)
 - [#48](https://github.com/nf-core/genephylo/pull/48) - nf-core modules `fasttree` (FastTree 2.1.10 → 2.2.0), `iqtree` (IQ-TREE 3.1.3 → 3.1.4), `macse/refinealignment` and `blast/makeblastdb` updated to Seqera (Wave) community containers (@leapicard)
+- [#49](https://github.com/nf-core/genephylo/pull/49) - Minimum Nextflow version raised to `26.10.4`, as earlier versions fail with the static types used in the local subworkflows. On Nextflow 26.04, a process output read straight from the call (e.g. `BLAST_UPDATEBLASTDB(...).db`) returns the topic versions channel instead when the process also has a topic output; 26.10.0 to 26.10.3 pass wrong inputs to `BLAST_BLASTN` (26.10.0 to 26.10.2 also report type-checking errors). The pipeline crashed or stopped without an error (@leapicard)
 
 ### `Deprecated`
 

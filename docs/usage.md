@@ -45,7 +45,7 @@ An [example samplesheet](../assets/samplesheet.csv) has been provided with the p
 | `build`            | A custom database built from your own sequences: `--blastdb_build` is a nucleotide FASTA file, and `--blastdb_buildmap` maps each sequence id to its NCBI taxid (two columns, `accession taxid`, as for `makeblastdb -taxid_map`). Sequence ids must match those in the FASTA headers. |
 | `current`          | An existing nucleotide database, given as the folder that contains it with `--blastdb_dir`. The database must carry taxids.                                                                                                                                                            |
 
-The search itself is tuned with `--blast_identity`, `--blast_coverage`, `--blast_evalue` and `--blast_hits`, and can be restricted to some taxa with `--blast_taxids`. See the [parameter documentation](https://nf-co.re/genephylo/parameters) for details.
+The search itself is tuned with `--blast_identity`, `--blast_coverage`, `--blast_evalue` and `--blast_hits`, and can be restricted to some taxa with `--blast_taxids`. `--blast_identity` only applies to `blastn` (`--blast_type nt`), as `tblastn` has no identity threshold. `--blast_taxids` also keeps the descendants of each taxid (e.g. `9443` for all primates), but only if NCBI's taxonomy file `taxonomy4blast.sqlite3`, which comes with the taxonomy files, is available: otherwise BLAST ignores it and searches the whole database, as with `--blastdb_taxnames`. See the [parameter documentation](https://nf-co.re/genephylo/parameters) for details.
 
 ### Species names
 

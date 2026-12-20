@@ -5,6 +5,16 @@
     ],
     "@graph": [
         {
+            "@id": "ro-crate-metadata.json",
+            "@type": "CreativeWork",
+            "about": {
+                "@id": "./"
+            },
+            "conformsTo": {
+                "@id": "https://w3id.org/ro/crate/1.3"
+            }
+        },
+        {
             "@id": "./",
             "@type": "Dataset",
             "conformsTo": [
@@ -16,14 +26,20 @@
                 }
             ],
             "creativeWorkStatus": "InProgress",
-            "datePublished": "2026-11-06T03:35:18+00:00",
-            "description": "<h1>\n  <picture>\n    <source media=\"(prefers-color-scheme: dark)\" srcset=\"docs/images/nf-core-genephylo_logo_dark.png\">\n    <img alt=\"nf-core/genephylo\" src=\"docs/images/nf-core-genephylo_logo_light.png\">\n  </picture>\n</h1>\n\n[![Open in GitHub Codespaces](https://img.shields.io/badge/Open_In_GitHub_Codespaces-black?labelColor=grey&logo=github)](https://github.com/codespaces/new/nf-core/genephylo)\n[![GitHub Actions CI Status](https://github.com/nf-core/genephylo/actions/workflows/nf-test.yml/badge.svg)](https://github.com/nf-core/genephylo/actions/workflows/nf-test.yml)\n[![GitHub Actions Linting Status](https://github.com/nf-core/genephylo/actions/workflows/linting.yml/badge.svg)](https://github.com/nf-core/genephylo/actions/workflows/linting.yml)[![AWS CI](https://img.shields.io/badge/CI%20tests-full%20size-FF9900?labelColor=000000&logo=Amazon%20AWS)](https://nf-co.re/genephylo/results)[![Cite with Zenodo](http://img.shields.io/badge/DOI-10.5281/zenodo.XXXXXXX-1073c8?labelColor=000000)](https://doi.org/10.5281/zenodo.XXXXXXX)\n[![nf-test](https://img.shields.io/badge/unit_tests-nf--test-337ab7.svg)](https://www.nf-test.com)\n\n[![Nextflow](https://img.shields.io/badge/version-%E2%89%A526.04.0-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)\n[![nf-core template version](https://img.shields.io/badge/nf--core_template-4.2.1-green?style=flat&logo=nfcore&logoColor=white&color=%2324B064&link=https%3A%2F%2Fnf-co.re)](https://github.com/nf-core/tools/releases/tag/4.2.1)\n[![run with conda](http://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/en/latest/)\n[![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)\n[![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)\n[![Launch on Seqera Platform](https://img.shields.io/badge/Launch%20%F0%9F%9A%80-Seqera%20Platform-%234256e7)](https://cloud.seqera.io/launch?pipeline=https://github.com/nf-core/genephylo)\n\n[![Get help on Slack](http://img.shields.io/badge/slack-nf--core%20%23genephylo-4A154B?labelColor=000000&logo=slack)](https://nfcore.slack.com/channels/genephylo)[![Follow on Bluesky](https://img.shields.io/badge/bluesky-%40nf__core-1185fe?labelColor=000000&logo=bluesky)](https://bsky.app/profile/nf-co.re)[![Follow on Mastodon](https://img.shields.io/badge/mastodon-nf__core-6364ff?labelColor=FFFFFF&logo=mastodon)](https://mstdn.science/@nf_core)[![Watch on YouTube](http://img.shields.io/badge/youtube-nf--core-FF0000?labelColor=000000&logo=youtube)](https://www.youtube.com/c/nf-core)\n\n## Introduction\n\n**nf-core/genephylo** is a bioinformatics pipeline that retrieves the orthologs of one or more genes of interest across species and builds codon-aware alignments and phylogenetic trees for them. Starting from one seed sequence per gene, it searches a BLAST database for homologs, assigns them to species, extracts their coding sequences, and uses gene/species tree reconciliation to isolate the orthogroup of each gene.\n\n![nf-core/genephylo metro map](docs/images/nf-core-genephylo_metro_map_animated.svg)\n\n> In case the image above is not loading, please have a look at the [static version](docs/images/nf-core-genephylo_metro_map_light.png).\n\n1. Prepare a BLAST database: download one from NCBI, build one from your own sequences, or use an existing one ([`BLAST+`](https://blast.ncbi.nlm.nih.gov/))\n2. Search for homologs of each seed gene (`blastn` or `tblastn`) and retrieve their sequences ([`BLAST+`](https://blast.ncbi.nlm.nih.gov/)), removing duplicates ([`SeqKit`](https://bioinf.shenwei.me/seqkit/))\n3. Assign species from the scientific names BLAST reads in NCBI's `taxdb`, and rename sequences as `SPECIES|GENE|ACCESSION` ([`BLAST+`](https://blast.ncbi.nlm.nih.gov/))\n4. Extract the coding sequence, keeping the longest ORF per sequence ([`TD2`](https://github.com/Markusjsommer/TD2))\n5. Initial alignment ([`MAFFT`](https://mafft.cbrc.jp/alignment/software/)) and fast gene tree ([`FastTree`](http://www.microbesonline.org/fasttree/))\n6. Reconcile the gene tree with the species tree ([`Treerecs`](https://project.inria.fr/treerecs/)) and select the orthogroup of each seed gene\n7. Keep one isoform per species in the orthogroup, the best-aligned one ([`IsoSel`](https://gitlab.in2p3.fr/guy.perriere/isosel))\n8. Final alignment of the orthogroup ([`MAFFT`](https://mafft.cbrc.jp/alignment/software/)), refined codon by codon ([`MACSE`](https://www.agap-ge2pop.org/macse/))\n9. Final maximum-likelihood tree ([`IQ-TREE`](http://www.iqtree.org/))\n10. Count the sequences kept at each step ([`SeqKit`](https://bioinf.shenwei.me/seqkit/)) and gather them, with the software versions, in one report ([`MultiQC`](http://multiqc.info/))\n\n## Usage\n\n> [!NOTE]\n> If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.\n\nFirst, prepare a samplesheet with one row per gene of interest:\n\n`samplesheet.csv`:\n\n```csv\nid,fastafile\nTSTG1,TSTG1_nt.fasta\nTSTG2,TSTG2_nt.fasta\n```\n\nEach row represents one gene (not a sample). `id` is the gene name, used to name all output files. `fastafile` contains a single seed sequence for that gene: a nucleotide CDS with `--blast_type nt`, or a protein sequence with `--blast_type aa`.\n\nYou also need a species tree in Newick format (`.nwk`) whose leaf names are species codes (first 3 letters of the genus + first 3 letters of the species, e.g. `HOMSAP` for _Homo sapiens_; for three-part names, 3 + 2 + 1 letters, e.g. `CANLUF` for _Canis lupus familiaris_).\n\nNow, you can run the pipeline using:\n\n```bash\nnextflow run nf-core/genephylo \\\n   -profile <docker/singularity/.../institute> \\\n   --input samplesheet.csv \\\n   --blastdb_option build \\\n   --blastdb_build sequences.fasta \\\n   --blastdb_buildmap taxid_map.txt \\\n   --species_tree species_tree.nwk \\\n   --outdir <OUTDIR>\n```\n\n`--blastdb_option` selects how the BLAST database is provided: `build` (from your own sequences, as above), `update` (download a pre-formatted NCBI database, set with `--blastdb_update`) or `current` (an existing database, given with `--blastdb_dir`).\n\nSpecies names come from NCBI's BLAST taxonomy files (`taxdb`). The pipeline downloads them at runtime: together with the database for `update`, and separately for `build`, or for `current` when the database folder does not already contain `taxdb.btd` and `taxdb.bti`. If the pipeline's tasks have no internet access (e.g. on offline compute nodes or behind some VPNs), or to keep the same taxonomy version across runs, download [`taxdb.tar.gz`](https://ftp.ncbi.nlm.nih.gov/blast/db/taxdb.tar.gz) yourself, extract it into a folder and pass that folder with `--blastdb_taxdb /path/to/taxdb/`. Alternatively, `--blastdb_taxnames` takes a tab-separated table of taxid and scientific name (e.g. `9606<TAB>Homo sapiens`): species names then come from that table and `taxdb` is not used at all.\n\n> [!WARNING]\n> Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).\n\nFor more details and further functionality, please refer to the [usage documentation](https://nf-co.re/genephylo/usage) and the [parameter documentation](https://nf-co.re/genephylo/parameters).\n\n## Pipeline output\n\nTo see the results of an example test run with a full size dataset refer to the [results](https://nf-co.re/genephylo/results) tab on the nf-core website pipeline page.\nFor more details about the output files and reports, please refer to the\n[output documentation](https://nf-co.re/genephylo/output).\n\n## Credits\n\nnf-core/genephylo was originally written by [Lea Picard](https://github.com/leapicard).\n\nWe thank the following people for their extensive assistance in the development of this pipeline:\n\n[Patricia C. Carter](https://github.com/pmuskusv)\n\n## Contributions and Support\n\nIf you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md).\n\nFor further information or help, don't hesitate to get in touch on the [Slack `#genephylo` channel](https://nfcore.slack.com/channels/genephylo) (you can join with [this invite](https://nf-co.re/join/slack)).\n\n## Citations\n\n<!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->\n<!-- If you use nf-core/genephylo for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->\n\nAn extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.\n\nYou can cite the `nf-core` publication as follows:\n\n> **The nf-core framework for community-curated bioinformatics pipelines.**\n>\n> Philip Ewels, Alexander Peltzer, Sven Fillinger, Harshil Patel, Johannes Alneberg, Andreas Wilm, Maxime Ulysse Garcia, Paolo Di Tommaso & Sven Nahnsen.\n>\n> _Nat Biotechnol._ 2020 Feb 13. doi: [10.1038/s41587-020-0439-x](https://dx.doi.org/10.1038/s41587-020-0439-x).\n",
+            "datePublished": "2026-12-20T04:05:32+00:00",
+            "description": "<h1>\n  <picture>\n    <source media=\"(prefers-color-scheme: dark)\" srcset=\"docs/images/nf-core-genephylo_logo_dark.png\">\n    <img alt=\"nf-core/genephylo\" src=\"docs/images/nf-core-genephylo_logo_light.png\">\n  </picture>\n</h1>\n\n[![Open in GitHub Codespaces](https://img.shields.io/badge/Open_In_GitHub_Codespaces-black?labelColor=grey&logo=github)](https://github.com/codespaces/new/nf-core/genephylo)\n[![GitHub Actions CI Status](https://github.com/nf-core/genephylo/actions/workflows/nf-test.yml/badge.svg)](https://github.com/nf-core/genephylo/actions/workflows/nf-test.yml)\n[![GitHub Actions Linting Status](https://github.com/nf-core/genephylo/actions/workflows/linting.yml/badge.svg)](https://github.com/nf-core/genephylo/actions/workflows/linting.yml)[![AWS CI](https://img.shields.io/badge/CI%20tests-full%20size-FF9900?labelColor=000000&logo=Amazon%20AWS)](https://nf-co.re/genephylo/results)[![Cite with Zenodo](http://img.shields.io/badge/DOI-10.5281/zenodo.XXXXXXX-1073c8?labelColor=000000)](https://doi.org/10.5281/zenodo.XXXXXXX)\n[![nf-test](https://img.shields.io/badge/unit_tests-nf--test-337ab7.svg)](https://www.nf-test.com)\n\n[![Nextflow](https://img.shields.io/badge/version-%E2%89%A526.04.0-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)\n[![nf-core template version](https://img.shields.io/badge/nf--core_template-4.2.2-green?style=flat&logo=nfcore&logoColor=white&color=%2324B064&link=https%3A%2F%2Fnf-co.re)](https://github.com/nf-core/tools/releases/tag/4.2.2)\n[![run with conda](http://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/en/latest/)\n[![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)\n[![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)\n[![Launch on Seqera Platform](https://img.shields.io/badge/Launch%20%F0%9F%9A%80-Seqera%20Platform-%234256e7)](https://cloud.seqera.io/launch?pipeline=https://github.com/nf-core/genephylo)\n\n[![Get help on Slack](http://img.shields.io/badge/slack-nf--core%20%23genephylo-4A154B?labelColor=000000&logo=slack)](https://nfcore.slack.com/channels/genephylo)[![Follow on Bluesky](https://img.shields.io/badge/bluesky-%40nf__core-1185fe?labelColor=000000&logo=bluesky)](https://bsky.app/profile/nf-co.re)[![Follow on Mastodon](https://img.shields.io/badge/mastodon-nf__core-6364ff?labelColor=FFFFFF&logo=mastodon)](https://mstdn.science/@nf_core)[![Watch on YouTube](http://img.shields.io/badge/youtube-nf--core-FF0000?labelColor=000000&logo=youtube)](https://www.youtube.com/c/nf-core)\n\n## Introduction\n\n**nf-core/genephylo** is a bioinformatics pipeline that retrieves the orthologs of one or more genes of interest across species and builds codon-aware alignments and phylogenetic trees for them. Starting from one seed sequence per gene, it searches a BLAST database for homologs, assigns them to species, extracts their coding sequences, and uses gene/species tree reconciliation to isolate the orthogroup of each gene.\n\n![nf-core/genephylo metro map](docs/images/nf-core-genephylo_metro_map_animated.svg)\n\n> In case the image above is not loading, please have a look at the [static version](docs/images/nf-core-genephylo_metro_map_light.png).\n\n1. Prepare a BLAST database: download one from NCBI, build one from your own sequences, or use an existing one ([`BLAST+`](https://blast.ncbi.nlm.nih.gov/))\n2. Search for homologs of each seed gene (`blastn` or `tblastn`) and retrieve their sequences ([`BLAST+`](https://blast.ncbi.nlm.nih.gov/)), removing duplicates ([`SeqKit`](https://bioinf.shenwei.me/seqkit/))\n3. Assign species from the scientific names BLAST reads in NCBI's `taxdb`, and rename sequences as `SPECIES|GENE|ACCESSION` ([`BLAST+`](https://blast.ncbi.nlm.nih.gov/))\n4. Extract the coding sequence, keeping the longest ORF per sequence ([`TD2`](https://github.com/Markusjsommer/TD2))\n5. Initial alignment ([`MAFFT`](https://mafft.cbrc.jp/alignment/software/)) and fast gene tree ([`FastTree`](http://www.microbesonline.org/fasttree/))\n6. Reconcile the gene tree with the species tree ([`Treerecs`](https://project.inria.fr/treerecs/)) and select the orthogroup of each seed gene\n7. Keep one isoform per species in the orthogroup, the best-aligned one ([`IsoSel`](https://gitlab.in2p3.fr/guy.perriere/isosel))\n8. Final alignment of the orthogroup ([`MAFFT`](https://mafft.cbrc.jp/alignment/software/)), refined codon by codon ([`MACSE`](https://www.agap-ge2pop.org/macse/))\n9. Final maximum-likelihood tree ([`IQ-TREE`](http://www.iqtree.org/))\n10. Count the sequences kept at each step ([`SeqKit`](https://bioinf.shenwei.me/seqkit/)) and gather them, with the software versions, in one report ([`MultiQC`](http://multiqc.info/))\n\n## Usage\n\n> [!NOTE]\n> If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.\n\nFirst, prepare a samplesheet with one row per gene of interest:\n\n`samplesheet.csv`:\n\n```csv\nid,fastafile\nTSTG1,TSTG1_nt.fasta\nTSTG2,TSTG2_nt.fasta\n```\n\nEach row represents one gene (not a sample). `id` is the gene name, used to name all output files. `fastafile` contains a single seed sequence for that gene: a nucleotide CDS with `--blast_type nt`, or a protein sequence with `--blast_type aa`.\n\nYou also need a species tree in Newick format (`.nwk`) whose leaf names are species codes (first 3 letters of the genus + first 3 letters of the species, e.g. `HOMSAP` for _Homo sapiens_; for three-part names, 3 + 2 + 1 letters, e.g. `CANLUF` for _Canis lupus familiaris_).\n\nNow, you can run the pipeline using:\n\n```bash\nnextflow run nf-core/genephylo \\\n   -profile <docker/singularity/.../institute> \\\n   --input samplesheet.csv \\\n   --blastdb_option build \\\n   --blastdb_build sequences.fasta \\\n   --blastdb_buildmap taxid_map.txt \\\n   --species_tree species_tree.nwk \\\n   --outdir <OUTDIR>\n```\n\n`--blastdb_option` selects how the BLAST database is provided: `build` (from your own sequences, as above), `update` (download a pre-formatted NCBI database, set with `--blastdb_update`) or `current` (an existing database, given with `--blastdb_dir`).\n\nSpecies names come from NCBI's BLAST taxonomy files (`taxdb`). The pipeline downloads them at runtime: together with the database for `update`, and separately for `build`, or for `current` when the database folder does not already contain `taxdb.btd` and `taxdb.bti`. If the pipeline's tasks have no internet access (e.g. on offline compute nodes or behind some VPNs), or to keep the same taxonomy version across runs, download [`taxdb.tar.gz`](https://ftp.ncbi.nlm.nih.gov/blast/db/taxdb.tar.gz) yourself, extract it into a folder and pass that folder with `--blastdb_taxdb /path/to/taxdb/`. Alternatively, `--blastdb_taxnames` takes a tab-separated table of taxid and scientific name (e.g. `9606<TAB>Homo sapiens`): species names then come from that table and `taxdb` is not used at all.\n\n> [!WARNING]\n> Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).\n\nFor more details and further functionality, please refer to the [usage documentation](https://nf-co.re/genephylo/usage) and the [parameter documentation](https://nf-co.re/genephylo/parameters).\n\n## Pipeline output\n\nTo see the results of an example test run with a full size dataset refer to the [results](https://nf-co.re/genephylo/results) tab on the nf-core website pipeline page.\nFor more details about the output files and reports, please refer to the\n[output documentation](https://nf-co.re/genephylo/output).\n\n## Credits\n\nnf-core/genephylo was originally written by [Lea Picard](https://github.com/leapicard).\n\nWe thank the following people for their extensive assistance in the development of this pipeline:\n\n[Patricia C. Carter](https://github.com/pmuskusv)\n\n## Contributions and Support\n\nIf you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md).\n\nFor further information or help, don't hesitate to get in touch on the [Slack `#genephylo` channel](https://nfcore.slack.com/channels/genephylo) (you can join with [this invite](https://nf-co.re/join/slack)).\n\n## Citations\n\n<!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->\n<!-- If you use nf-core/genephylo for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->\n\nAn extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.\n\nYou can cite the `nf-core` publication as follows:\n\n> **The nf-core framework for community-curated bioinformatics pipelines.**\n>\n> Philip Ewels, Alexander Peltzer, Sven Fillinger, Harshil Patel, Johannes Alneberg, Andreas Wilm, Maxime Ulysse Garcia, Paolo Di Tommaso & Sven Nahnsen.\n>\n> _Nat Biotechnol._ 2020 Feb 13. doi: [10.1038/s41587-020-0439-x](https://dx.doi.org/10.1038/s41587-020-0439-x).\n",
             "hasPart": [
                 {
                     "@id": "main.nf"
                 },
                 {
+                    "@id": "docs/images/nf-core-genephylo_metro_map_dark.png"
+                },
+                {
                     "@id": "assets/"
+                },
+                {
+                    "@id": "bin/"
                 },
                 {
                     "@id": "conf/"
@@ -36,6 +52,9 @@
                 },
                 {
                     "@id": "modules/"
+                },
+                {
+                    "@id": "modules/local/"
                 },
                 {
                     "@id": "modules/nf-core/"
@@ -93,20 +112,10 @@
             },
             "mentions": [
                 {
-                    "@id": "#cde1a31c-4ab5-41d0-ab43-b14ecd245d7b"
+                    "@id": "#e440d23e-7255-4871-9555-54bfd5a32460"
                 }
             ],
             "name": "nf-core/genephylo"
-        },
-        {
-            "@id": "ro-crate-metadata.json",
-            "@type": "CreativeWork",
-            "about": {
-                "@id": "./"
-            },
-            "conformsTo": {
-                "@id": "https://w3id.org/ro/crate/1.3"
-            }
         },
         {
             "@id": "main.nf",
@@ -115,20 +124,33 @@
                 "SoftwareSourceCode",
                 "ComputationalWorkflow"
             ],
+            "author": [
+                {
+                    "@id": "https://orcid.org/0000-0003-0220-1589"
+                }
+            ],
             "contributor": [
                 {
-                    "@id": "#c3f6bc41-bbb8-40ec-9c4d-3ba861e2fc9c"
+                    "@id": "https://orcid.org/0009-0009-4496-6759"
                 }
             ],
             "dateCreated": "",
-            "dateModified": "2026-11-06T12:35:18Z",
+            "dateModified": "2026-12-20T13:05:32Z",
             "dct:conformsTo": "https://bioschemas.org/profiles/ComputationalWorkflow/1.0-RELEASE/",
+            "image": {
+                "@id": "docs/images/nf-core-genephylo_metro_map_dark.png"
+            },
             "keywords": [
                 "nf-core",
                 "nextflow"
             ],
             "license": [
                 "MIT"
+            ],
+            "maintainer": [
+                {
+                    "@id": "https://orcid.org/0000-0003-0220-1589"
+                }
             ],
             "name": [
                 "nf-core/genephylo"
@@ -157,7 +179,7 @@
             "url": {
                 "@id": "https://www.nextflow.io/"
             },
-            "version": "!>=25.10.4"
+            "version": "!>=26.04.0"
         },
         {
             "@id": "https://w3id.org/workflowhub/workflow-ro-crate/1.1",
@@ -169,11 +191,19 @@
             "version": "1.1"
         },
         {
-            "@id": "#cde1a31c-4ab5-41d0-ab43-b14ecd245d7b",
+            "@id": "docs/images/nf-core-genephylo_metro_map_dark.png",
+            "@type": [
+                "File",
+                "ImageObject"
+            ],
+            "name": "Workflow diagram"
+        },
+        {
+            "@id": "#e440d23e-7255-4871-9555-54bfd5a32460",
             "@type": "TestSuite",
             "instance": [
                 {
-                    "@id": "#5e746c64-5808-4ac1-9345-c9ef82bce805"
+                    "@id": "#6d549547-6eef-4eaf-97de-0efd0cc8735f"
                 }
             ],
             "mainEntity": {
@@ -191,7 +221,7 @@
             "version": "0.2"
         },
         {
-            "@id": "#5e746c64-5808-4ac1-9345-c9ef82bce805",
+            "@id": "#6d549547-6eef-4eaf-97de-0efd0cc8735f",
             "@type": "TestInstance",
             "name": "GitHub Actions workflow for testing nf-core/genephylo",
             "resource": "repos/nf-core/genephylo/actions/workflows/nf-test.yml",
@@ -214,6 +244,11 @@
             "description": "Additional files"
         },
         {
+            "@id": "bin/",
+            "@type": "Dataset",
+            "description": "Scripts that must be callable from a pipeline process"
+        },
+        {
             "@id": "conf/",
             "@type": "Dataset",
             "description": "Configuration files"
@@ -232,6 +267,11 @@
             "@id": "modules/",
             "@type": "Dataset",
             "description": "Modules used by the pipeline"
+        },
+        {
+            "@id": "modules/local/",
+            "@type": "Dataset",
+            "description": "Pipeline-specific modules"
         },
         {
             "@id": "modules/nf-core/",
@@ -320,10 +360,20 @@
             "url": "https://nf-co.re/"
         },
         {
-            "@id": "#c3f6bc41-bbb8-40ec-9c4d-3ba861e2fc9c",
+            "@id": "https://orcid.org/0000-0003-0220-1589",
             "@type": "Person",
+            "affiliation": "Okinawa Institute of Science and Technology",
             "email": "lea.picard@gmail.com",
-            "name": "Lea Picard"
+            "name": "Lea Picard",
+            "url": "https://github.com/leapicard"
+        },
+        {
+            "@id": "https://orcid.org/0009-0009-4496-6759",
+            "@type": "Person",
+            "affiliation": "Okinawa Institute of Science and Technology",
+            "email": "pmuskusveitia@gmail.com",
+            "name": "Patricia C. Carter",
+            "url": "https://github.com/pmuskusv"
         }
     ]
 }

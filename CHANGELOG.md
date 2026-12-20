@@ -47,6 +47,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 
 ### `Fixed`
 
+- [#49](https://github.com/nf-core/genephylo/pull/49) - The `options` nf-test no longer compares the Treerecs output and the orthogroup id file by MD5, as Treerecs resolves the branches contracted by `--treerecs_threshold` at random (it has no seed); it checks the sorted orthogroup ids instead (@leapicard)
 - [#43](https://github.com/nf-core/genephylo/pull/43) - `--blast_taxids` is now passed to `tblastn` as well (`--blast_type aa`), through `ext.args`, and a single taxid is accepted: on the command line it is read as a number, which the schema rejected (@leapicard)
 - [#42](https://github.com/nf-core/genephylo/pull/42) - The pipeline stops at startup with a clear error when the samplesheet repeats a gene `id` (outputs would overwrite each other), when `--species_tree` is missing, or when the inputs of the chosen `--blastdb_option` are missing (`--blastdb_update`, `--blastdb_build` and `--blastdb_buildmap`, or `--blastdb_dir`). The example samplesheet no longer repeats an `id` (@leapicard)
 - [#41](https://github.com/nf-core/genephylo/pull/41) - IQ-TREE now gets the `process_high` resources: the `label` set on it in `conf/modules.config` had no effect, so it ran with `process_medium` (@leapicard)

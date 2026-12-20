@@ -24,14 +24,18 @@ nextflow_pipeline {
         then {
             // stable_path: All files + folders in ${params.outdir}/ with a stable path (including file name)
             def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
-            // stable_content: All files in ${params.outdir}/ with stable content
-            def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
+            // stable_content: All files in ${params.outdir}/ with stable content. With --treerecs_threshold, Treerecs
+            // resolves the contracted branches by drawing one of the equally parsimonious solutions at random (it has
+            // no seed): the reconciled tree and the order of the orthogroup ids vary between runs
+            def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore', ignore: ['orthogroups/*.recphylo.xml', 'orthogroups/*_orthogroup_ids.txt'])
             // Outputs left out of stable_content by tests/.nftignore vary between runs (dates, timings,
             // last decimals of branch lengths): check the parts of them that stay the same instead
             def outputs_in = { dir, suffix ->
                 new File("${params.outdir}/${dir}").listFiles().findAll { output -> output.name.endsWith(suffix) }.sort { output -> output.name }
             }
             def unstable_outputs = [
+                // orthogroup of each gene, whatever the order Treerecs gave it in
+                orthogroups  : outputs_in('orthogroups', '_orthogroup_ids.txt').collectEntries { ids -> [ (ids.name): ids.readLines().sort() ] },
                 // final trees with their aBayes supports, without branch lengths
                 iqtree_trees : outputs_in('final', '.treefile').collectEntries { tree -> [ (tree.name): tree.text.trim().replaceAll(/:[-0-9.eE]+/, '') ] },
                 // substitution model given with --iqtree_model

@@ -12,7 +12,7 @@
                     "makeblastdb": "2.17.0+"
                 },
                 "FASTTREE": {
-                    "fasttree": "2.1.10"
+                    "fasttree": "2.2.0"
                 },
                 "FILTER_BLASTEXTRACT": {
                     "gawk": "5.3.1"
@@ -24,7 +24,7 @@
                     "python": "3.10.4"
                 },
                 "IQTREE": {
-                    "iqtree": "3.1.3"
+                    "iqtree": "3.1.4"
                 },
                 "ISOSEL": {
                     "isosel": 2.0
@@ -211,12 +211,12 @@
                 "TSTG2.txt:md5,b32612b8ec95872e2615d02f4aae54a3",
                 "TSTG2_accessions.txt:md5,8e865f8ec8778707347e6cec42759ae3",
                 "TSTG1.mldist:md5,939230e14f50d26341d22a79b6e82ad3",
-                "TSTG1.splits.nex:md5,7f9fbe427dd8c7c691746a4ae0e5fd57",
+                "TSTG1.splits.nex:md5,ae4595d8da393e28fc2886eb56cc83ba",
                 "TSTG1_mafft.clean_AA.fasta:md5,8a33afd13bde7971749d03415d464d83",
                 "TSTG1_mafft.clean_NT.fasta:md5,f6a24eb524fe0bd140012cb7f6212ffe",
                 "TSTG1_mafft.fas:md5,e306e7f06e06f63f1cc0c05958388eba",
                 "TSTG2.mldist:md5,63807f8008c58f71546b6ced78121f73",
-                "TSTG2.splits.nex:md5,a3e9480e07d6ea7bd2ac4ff53bcabffc",
+                "TSTG2.splits.nex:md5,7c1a7eb5b22e180c8a0c8fcfe6e3bd3c",
                 "TSTG2_mafft.clean_AA.fasta:md5,35a95a8a7376dfe0cb079e0330df428b",
                 "TSTG2_mafft.clean_NT.fasta:md5,14f7396bf462dab12920a1c2196b93ef",
                 "TSTG2_mafft.fas:md5,8f4591c8db49ab0f2d37ba9ea5e8b975",
@@ -278,8 +278,8 @@
                     "number-of-taxids": 15
                 },
                 "iqtree_trees": {
-                    "TSTG1.treefile": "(LOXAFR|TSTG1|XM_056478852.1,(((((HOMSAP|TSTG1|NM_001337536.2,(PANTRO|TSTG1|XM_063440328.2,GORGOG|TSTG1|XM_061660592.1)0/47)99.7/100,MACMUL|TSTG1|XM_061055892.2)91.5/94,CALJAC|TSTG1|XM_061421242.1)100/100,ORYCUN|TSTG1|XM_060374862.1)0/39,(RATNOR|Tstg1|NM_001394069.2,MUSMUS|Tstg1|NM_001306825.2)100/100)81.6/79,((CANLUF|TSTG1|XM_062051669.2,FELCAT|TSTG1|XM_062653400.1)94/93,(((BOSTAU|TSTG1|NM_001365210.1,OVIARI|TSTG1|XM_059875083.1)99.7/100,SUSSCR|TSTG1|XM_060123819.1)98.1/100,EQUCAB|TSTG1|XM_056635060.1)0/55)97.4/99);",
-                    "TSTG2.treefile": "(HOMSAP|TSTG2|NM_001365735.1,PANTRO|TSTG2|XM_063851639.1,(GORGOG|TSTG2|XM_063863828.2,(MACMUL|TSTG2|XM_059499220.1,((((EQUCAB|TSTG2|XM_056207823.1,(SUSSCR|TSTG2|XM_054488745.1,(OVIARI|TSTG2|XM_060027721.1,BOSTAU|TSTG2|NM_001396071.1)99/100)96.8/98)72.1/68,CANLUF|TSTG2|XM_054216387.1)98.9/99,LOXAFR|TSTG2|XM_058963618.2)72.9/65,(ORYCUN|TSTG2|XM_055134142.1,(RATNOR|Tstg2|NM_001312960.1,MUSMUS|Tstg2|NM_001395121.1)100/100)78.2/75)99.9/100)84.8/88)88.7/90);"
+                    "TSTG1.treefile": "(LOXAFR|TSTG1|XM_056478852.1,(((((HOMSAP|TSTG1|NM_001337536.2,(PANTRO|TSTG1|XM_063440328.2,GORGOG|TSTG1|XM_061660592.1)0/43)99.7/100,MACMUL|TSTG1|XM_061055892.2)91.5/94,CALJAC|TSTG1|XM_061421242.1)100/100,ORYCUN|TSTG1|XM_060374862.1)0/48,(RATNOR|Tstg1|NM_001394069.2,MUSMUS|Tstg1|NM_001306825.2)100/100)81.6/79,((CANLUF|TSTG1|XM_062051669.2,FELCAT|TSTG1|XM_062653400.1)94/92,(((BOSTAU|TSTG1|NM_001365210.1,OVIARI|TSTG1|XM_059875083.1)99.7/100,SUSSCR|TSTG1|XM_060123819.1)98.1/100,EQUCAB|TSTG1|XM_056635060.1)0/61)97.4/99);",
+                    "TSTG2.treefile": "(HOMSAP|TSTG2|NM_001365735.1,PANTRO|TSTG2|XM_063851639.1,(GORGOG|TSTG2|XM_063863828.2,(MACMUL|TSTG2|XM_059499220.1,((((EQUCAB|TSTG2|XM_056207823.1,(SUSSCR|TSTG2|XM_054488745.1,(OVIARI|TSTG2|XM_060027721.1,BOSTAU|TSTG2|NM_001396071.1)99/100)96.8/98)72.1/69,CANLUF|TSTG2|XM_054216387.1)98.9/99,LOXAFR|TSTG2|XM_058963618.2)72.9/60,(ORYCUN|TSTG2|XM_055134142.1,(RATNOR|Tstg2|NM_001312960.1,MUSMUS|Tstg2|NM_001395121.1)100/100)78.2/71)99.9/100)84.8/88)88.7/91);"
                 },
                 "iqtree_models": {
                     "TSTG1.iqtree": "Best-fit model according to BIC: K2P+I",
@@ -287,7 +287,7 @@
                 }
             }
         ],
-        "timestamp": "2026-12-20T17:51:37.389689205",
+        "timestamp": "2026-12-21T02:29:13.636723331",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"

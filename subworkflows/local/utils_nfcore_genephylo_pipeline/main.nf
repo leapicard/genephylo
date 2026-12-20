@@ -109,24 +109,6 @@ workflow PIPELINE_INITIALISATION {
 
     channel
         .fromList(samplesheetToList(input, "${projectDir}/assets/schema_input.json"))
-        // .map {
-        //     meta, fastafile, treefile ->
-        //         if (!treefile) {
-        //             //return [ meta.gene, meta + [ treefile:true ], [ fastafile ] ]
-        //             return [ meta + [ fasta:true ],  [ fastafile ] ]
-        //         } else {
-        //             //return [ meta.gene, meta + [ treefile:false ], [ fastafile, treefile ] ]
-        //             return [ meta + [ fasta:true ], [ fastafile, treefile ] ]
-        //         }
-        // }
-        // .groupTuple()
-        //.map { samplesheet ->
-        //     validateInputSamplesheet(samplesheet)
-        // }
-        // .map {
-        //     meta, fastas ->
-        //         return [ meta, fastas.flatten() ]
-        // }
         .set { ch_samplesheet }
 
     emit:
@@ -202,22 +184,13 @@ def validateInputParameters() {
     if (params.blastdb_option == 'current' && !params.blastdb_dir) {
         error("--blastdb_option current needs --blastdb_dir, the folder holding the existing BLAST database.")
     }
-}
-
-//
-// Validate channels from input samplesheet
-//
-def validateInputSamplesheet(input) {
-    def (metas, fastqs) = input[1..2]
-
-    // Check that multiple runs of the same sample are of the same datatype i.e. single-end / paired-end
-    def endedness_ok = metas.collect{ meta -> meta.single_end }.unique().size == 1
-    if (!endedness_ok) {
-        error("Please check input samplesheet -> Multiple runs of a sample must be of the same datatype i.e. single-end or paired-end: ${metas[0].id}")
+    // BLAST filters by taxid only with NCBI's taxonomy4blast.sqlite3, which comes with taxdb, not with a names table;
+    // a warning rather than an error, as an existing database folder (current) may hold the file
+    if (params.blast_taxids && params.blastdb_taxnames) {
+        log.warn("--blast_taxids needs NCBI's taxonomy file taxonomy4blast.sqlite3, which is not downloaded with --blastdb_taxnames: unless the database folder holds it, BLAST will ignore --blast_taxids and search the whole database.")
     }
-
-    return [ metas[0], fastqs ]
 }
+
 //
 // Generate methods description for MultiQC
 //

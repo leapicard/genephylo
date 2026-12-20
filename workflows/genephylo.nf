@@ -148,13 +148,6 @@ workflow GENEPHYLO {
 
 	ch_multiqc_files = ch_multiqc_files.mix(SEQKIT_STATS.out.stats.map { _meta, stats -> stats })
 
-	// if ( params.tree_tool == "iqtree" ) {
-
-	// }
-	// else if ( params.tree_tool == "fasttree" ) {
-	// 	ch_fasttree_in = ch_mafft_out.map { meta, alignment -> alignment }
-	// }
-
     def topic_versions = channel.topic("versions")
         .distinct()
         .branch { entry ->

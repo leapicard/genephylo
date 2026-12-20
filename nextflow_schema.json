@@ -149,12 +149,6 @@
             "default": "",
             "required": ["species_tree"],
             "properties": {
-                "tree_tool": {
-                    "type": "string",
-                    "default": "fasttree",
-                    "description": "Choose which software to use to infer phylogenetic tree.",
-                    "enum": ["iqtree", "fasttree"]
-                },
                 "species_tree": {
                     "type": "string",
                     "format": "file-path",

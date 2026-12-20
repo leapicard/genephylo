@@ -36,6 +36,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 - [#40](https://github.com/nf-core/genephylo/pull/40) - Final MAFFT alignment, MACSE codon-aware refinement and IQ-TREE phylogeny moved into the local subworkflow `INFER_PHYLOGENY`, which uses Nextflow static types (@leapicard)
 - [#41](https://github.com/nf-core/genephylo/pull/41) - Resource requirements tailored in `conf/base.config`: less memory for MAFFT, one CPU for the single-threaded MACSE, FastTree, Treerecs and blastdbcmd, and a longer time limit for MACSE (@leapicard)
 - [#43](https://github.com/nf-core/genephylo/pull/43) - Parameter documentation: the BLAST options describe what they set (`--blast_coverage` is the query coverage per HSP; `--blast_identity` and `--blast_taxids` only apply to `blastn`) and have bounds (coverage and identity 0–100, at least 1 hit, E-value above 0, taxids as comma-separated numbers); the generic and institutional options are grouped, described and hidden as in the nf-core template. `docs/output.md` gives the real MACSE and `pipeline_info/` file names. The README badge and RO-Crate show template 4.2.2 (@leapicard)
+- [#44](https://github.com/nf-core/genephylo/pull/44) - Clean-up: the unused iGenomes configs are removed (`igenomes` added to `skip_features`), with leftover template and commented-out code; the `blastn` arguments are set in a closure. A warning is shown when `--blast_taxids` is given with `--blastdb_taxnames`, as BLAST then has no taxonomy to filter by unless the database folder holds `taxonomy4blast.sqlite3` (@leapicard)
 
 ### `Fixed`
 
@@ -51,3 +52,4 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 ### `Deprecated`
 
 - Removed `--hook_url` (Slack/Teams notifications), following the nf-core template
+- [#44](https://github.com/nf-core/genephylo/pull/44) - Removed `--tree_tool`, which had no effect: the final tree is always built with IQ-TREE (@leapicard)

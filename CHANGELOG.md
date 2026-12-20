@@ -56,6 +56,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 
 - [#16](https://github.com/nf-core/genephylo/pull/16), [#18](https://github.com/nf-core/genephylo/pull/18), [#26](https://github.com/nf-core/genephylo/pull/26) - Updated pipeline template to [nf-core/tools 4.2.2](https://github.com/nf-core/tools/releases/tag/4.2.2) (minimum Nextflow `26.04.0`, nf-schema `3.0.0`)
 - [#48](https://github.com/nf-core/genephylo/pull/48) - nf-core modules `fasttree` (FastTree 2.1.10 → 2.2.0), `iqtree` (IQ-TREE 3.1.3 → 3.1.4), `macse/refinealignment` and `blast/makeblastdb` updated to Seqera (Wave) community containers (@leapicard)
+- [#49](https://github.com/nf-core/genephylo/pull/49) - Minimum Nextflow version raised to `26.10.4`, as earlier versions fail with the static types used in the local subworkflows. On Nextflow 26.04, a process output read straight from the call (e.g. `BLAST_UPDATEBLASTDB(...).db`) returns the topic versions channel instead when the process also has a topic output; 26.10.0 to 26.10.3 pass wrong inputs to `BLAST_BLASTN` (26.10.0 to 26.10.2 also report type-checking errors). The pipeline crashed or stopped without an error (@leapicard)
 
 ### `Deprecated`
 

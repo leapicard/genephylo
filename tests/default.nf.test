@@ -29,7 +29,7 @@ nextflow_pipeline {
             def unstable_outputs = [
                 // BLAST database metadata, without its date
                 blastdb      : blastdb_info.subMap(['dbtype', 'number-of-sequences', 'number-of-letters', 'number-of-taxids']),
-                // final trees without branch lengths
+                // final trees with their SH-aLRT/UFBoot supports, without branch lengths
                 iqtree_trees : outputs_in('final', '.treefile').collectEntries { tree -> [ (tree.name): tree.text.trim().replaceAll(/:[-0-9.eE]+/, '') ] },
                 // substitution model chosen by ModelFinder
                 iqtree_models: outputs_in('final', '.iqtree').collectEntries { report -> [ (report.name): report.readLines().find { line -> line.startsWith('Best-fit model') } ] }
@@ -48,7 +48,7 @@ nextflow_pipeline {
                 ).match() },
                 { assert all_contain(outputs_in('final', '.log'), 'Date and Time:') },
                 { assert all_contain(outputs_in('initial', '_fasttree_tree.log'), 'TreeCompleted') },
-                { assert all_contain(outputs_in('isosel', '_isosel.log'), 'End of the IsoSel run') }
+                { assert all_contain(outputs_in('isoforms', '_isosel.log'), 'End of the IsoSel run') }
             )
         }
     }

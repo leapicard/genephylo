@@ -19,6 +19,10 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 - [#31](https://github.com/nf-core/genephylo/pull/31) - `--blastdb_taxnames` to name species from a taxid/scientific name table instead of `taxdb`, which is then not used; the test profile uses it, so it no longer downloads `taxdb` (@leapicard)
 - [#32](https://github.com/nf-core/genephylo/pull/32) - Pipeline nf-tests for amino-acid queries (`--blast_type aa`), stub runs for each `--blastdb_option` and parameter validation failures (@leapicard)
 - [#39](https://github.com/nf-core/genephylo/pull/39) - Metro map of the pipeline made with [nf-metro](https://github.com/seqeralabs/nf-metro) (`assets/metro_map.mmd`, rendered to static and animated SVGs and light and dark PNGs in `docs/images/`), shown in the README and set as `manifest.diagram` (@leapicard)
+- [#47](https://github.com/nf-core/genephylo/pull/47) - `--genetic_code` (NCBI genetic code for tblastn, TD2, SeqKit translate and MACSE) and `--min_orf_length` (minimum ORF length kept by TD2) (@leapicard)
+- [#47](https://github.com/nf-core/genephylo/pull/47) - Branch supports for the final IQ-TREE tree: SH-aLRT (`--iqtree_alrt`) and ultrafast bootstrap (`--iqtree_ufboot`), 1000 replicates each by default, and the approximate Bayes test (`--iqtree_abayes`); `--iqtree_model` to give the substitution model instead of ModelFinder. IQ-TREE runs with a fixed seed (@leapicard)
+- [#47](https://github.com/nf-core/genephylo/pull/47) - `--treerecs_threshold` to contract the gene tree branches with a low support before reconciliation, and `--skip_isoform_selection` to skip IsoSel, shown as a dashed line on the metro map (@leapicard)
+- [#47](https://github.com/nf-core/genephylo/pull/47) - Pipeline nf-test with non-default options, and validation failure tests for `--genetic_code` and `--iqtree_ufboot` (@leapicard)
 
 ### `Changed`
 
@@ -39,6 +43,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 - [#44](https://github.com/nf-core/genephylo/pull/44) - Clean-up: the unused iGenomes configs are removed (`igenomes` added to `skip_features`), with leftover template and commented-out code; the `blastn` arguments are set in a closure. A warning is shown when `--blast_taxids` is given with `--blastdb_taxnames`, as BLAST then has no taxonomy to filter by unless the database folder holds `taxonomy4blast.sqlite3` (@leapicard)
 - [#45](https://github.com/nf-core/genephylo/pull/45) - The BLAST database and taxonomy files are no longer copied to the results folder by default, as a downloaded NCBI database can be several hundred GB: `--save_blastdb` saves them in `blast/BLASTDB/` and `blast/taxdb/` (@leapicard)
 - [#46](https://github.com/nf-core/genephylo/pull/46) - `workflows/genephylo.nf` indented with 4 spaces instead of tabs, like the rest of the pipeline (@leapicard)
+- [#47](https://github.com/nf-core/genephylo/pull/47) - IsoSel outputs published in `isoforms/` instead of `isosel/` (@leapicard)
 
 ### `Fixed`
 

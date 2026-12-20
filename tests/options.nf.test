@@ -1,0 +1,57 @@
+nextflow_pipeline {
+
+    name "Test pipeline with non-default options"
+    script "../main.nf"
+    tag "pipeline"
+    tag "options"
+
+    test("-profile test --skip_isoform_selection --treerecs_threshold --min_orf_length --iqtree_model --iqtree_abayes") {
+
+        when {
+            params {
+                outdir                 = "$outputDir"
+                min_orf_length         = 60
+                treerecs_threshold     = 0.9
+                skip_isoform_selection = true
+                // a fixed model instead of ModelFinder; aBayes instead of UFBoot and SH-aLRT
+                iqtree_model           = 'HKY+G4'
+                iqtree_ufboot          = 0
+                iqtree_alrt            = 0
+                iqtree_abayes          = true
+            }
+        }
+
+        then {
+            // stable_path: All files + folders in ${params.outdir}/ with a stable path (including file name)
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            // stable_content: All files in ${params.outdir}/ with stable content
+            def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
+            // Outputs left out of stable_content by tests/.nftignore vary between runs (dates, timings,
+            // last decimals of branch lengths): check the parts of them that stay the same instead
+            def outputs_in = { dir, suffix ->
+                new File("${params.outdir}/${dir}").listFiles().findAll { output -> output.name.endsWith(suffix) }.sort { output -> output.name }
+            }
+            def unstable_outputs = [
+                // final trees with their aBayes supports, without branch lengths
+                iqtree_trees : outputs_in('final', '.treefile').collectEntries { tree -> [ (tree.name): tree.text.trim().replaceAll(/:[-0-9.eE]+/, '') ] },
+                // substitution model given with --iqtree_model
+                iqtree_models: outputs_in('final', '.iqtree').collectEntries { report -> [ (report.name): report.readLines().find { line -> line.startsWith('Model of substitution') } ] }
+            ]
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_genephylo_software_mqc_versions.yml"),
+                    // All stable path name, with a relative path
+                    stable_path,
+                    // All files with stable contents
+                    stable_content,
+                    // Stable parts of the files with varying contents
+                    unstable_outputs
+                ).match() },
+                // isoform selection skipped: nothing published for it
+                { assert !new File("${params.outdir}/isoforms").exists() }
+            )
+        }
+    }
+}

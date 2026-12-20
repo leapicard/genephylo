@@ -79,6 +79,33 @@ A taxid without a scientific name keeps its taxid as species code, and its seque
 
 Two different names that give the same code get a numeric suffix (`HOMSAP1`). The codes given in a run are listed in `initial/<gene>_speciescodes.txt`; check them against the leaves of the species tree.
 
+## Coding sequences
+
+TD2 keeps the open reading frames of at least `--min_orf_length` amino acids (90 by default): BLAST hits with no ORF that long are left out. Lower it for genes coding short proteins.
+
+`--genetic_code` gives the [NCBI genetic code](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi) of the sequences (1, the standard code, by default), e.g. `--genetic_code 2` for vertebrate mitochondrial genes. It is used at every step that reads codons: the tblastn search (`--blast_type aa`), the ORFs found by TD2, the translation for IsoSel and the MACSE alignment. Codes 15, 32 and 33 are not supported.
+
+## Orthogroup and isoform selection
+
+Treerecs reconciles the FastTree gene tree with the species tree. FastTree gives each branch a local support between 0 and 1. With `--treerecs_threshold`, Treerecs first contracts the branches with a lower support, then resolves them with the fewest duplications and losses, so that poorly supported branches do not add duplications that split the orthogroup. By default, no branch is contracted.
+
+IsoSel then keeps one isoform per species in the orthogroup. With `--skip_isoform_selection`, every sequence of the orthogroup goes into the final alignment and tree, which may then hold several sequences per species. Use it when the database holds one isoform per gene.
+
+## Final tree
+
+IQ-TREE picks the best-fit substitution model with ModelFinder, unless `--iqtree_model` gives one (e.g. `--iqtree_model GTR+F+G4`). Each branch of the final tree gets two supports by default, written `SH-aLRT/UFBoot` in `<gene>.treefile`:
+
+| Option            | Support                                                                            | Default |
+| ----------------- | ---------------------------------------------------------------------------------- | ------- |
+| `--iqtree_alrt`   | SH-aLRT test, number of replicates (`--alrt`)                                      | 1000    |
+| `--iqtree_ufboot` | ultrafast bootstrap, number of replicates (`-B`, at least 1000)                    | 1000    |
+| `--iqtree_abayes` | approximate Bayes test (`--abayes`), added between the SH-aLRT and UFBoot supports | off     |
+
+Set `--iqtree_alrt` or `--iqtree_ufboot` to 0 to leave that support out. IQ-TREE runs with a fixed random seed, so that a rerun gives the same tree and supports.
+
+> [!NOTE]
+> These options reach IQ-TREE through `ext.args`. Setting `ext.args` for `IQTREE` in a custom config (see [Custom Tool Arguments](#custom-tool-arguments)) replaces them: give the model, supports and seed there too.
+
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:

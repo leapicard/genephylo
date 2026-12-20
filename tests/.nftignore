@@ -2,9 +2,9 @@
 blast/BLASTDB/*.nin
 blast/BLASTDB/*.njs
 blast/taxdb/*
-final/*.{iqtree,log,treefile}
+final/*.{contree,iqtree,log,treefile}
 initial/*_fasttree_tree.log
-isosel/*_isosel.log
+isoforms/*_isosel.log
 multiqc/multiqc_data/multiqc.parquet
 multiqc/multiqc_data/multiqc.log
 multiqc/multiqc_data/multiqc_data.json

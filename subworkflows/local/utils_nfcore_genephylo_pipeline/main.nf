@@ -192,6 +192,16 @@ def validateInputParameters() {
     if (params.blastdb_taxdb && params.blastdb_taxnames) {
         error("--blastdb_taxdb and --blastdb_taxnames cannot be used together: species names come either from BLAST's taxdb (--blastdb_taxdb) or from a table of names (--blastdb_taxnames). Remove one of them.")
     }
+    // each --blastdb_option needs its own inputs: check them here, as PREPARE_BLASTDB would fail on a missing path with an unclear error
+    if (params.blastdb_option == 'update' && !params.blastdb_update) {
+        error("--blastdb_option update needs --blastdb_update, the name of the NCBI database to download (e.g. core_nt).")
+    }
+    if (params.blastdb_option == 'build' && !(params.blastdb_build && params.blastdb_buildmap)) {
+        error("--blastdb_option build needs both --blastdb_build (FASTA file of the sequences) and --blastdb_buildmap (sequence id to taxid map).")
+    }
+    if (params.blastdb_option == 'current' && !params.blastdb_dir) {
+        error("--blastdb_option current needs --blastdb_dir, the folder holding the existing BLAST database.")
+    }
 }
 
 //

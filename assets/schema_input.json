@@ -4,6 +4,7 @@
     "title": "nf-core/genephylo pipeline - params.input schema",
     "description": "Schema for the file provided with params.input",
     "type": "array",
+    "uniqueEntries": ["id"],
     "items": {
         "type": "object",
         "properties": {

@@ -38,6 +38,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 
 ### `Fixed`
 
+- [#42](https://github.com/nf-core/genephylo/pull/42) - The pipeline stops at startup with a clear error when the samplesheet repeats a gene `id` (outputs would overwrite each other), when `--species_tree` is missing, or when the inputs of the chosen `--blastdb_option` are missing (`--blastdb_update`, `--blastdb_build` and `--blastdb_buildmap`, or `--blastdb_dir`). The example samplesheet no longer repeats an `id` (@leapicard)
 - [#41](https://github.com/nf-core/genephylo/pull/41) - IQ-TREE now gets the `process_high` resources: the `label` set on it in `conf/modules.config` had no effect, so it ran with `process_medium` (@leapicard)
 - [#28](https://github.com/nf-core/genephylo/pull/28) - `ETE_TAXDB` now builds the taxonomy database from `--taxdump` when given, instead of always downloading it (@pmuskusv)
 

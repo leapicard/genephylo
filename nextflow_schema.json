@@ -132,6 +132,7 @@
             "type": "object",
             "description": "",
             "default": "",
+            "required": ["species_tree"],
             "properties": {
                 "tree_tool": {
                     "type": "string",

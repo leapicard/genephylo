@@ -15,7 +15,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [BLAST search](#blast-search) - BLAST database, hits and their sequences
 - [Initial sequences and gene tree](#initial-sequences-and-gene-tree) - Renamed sequences, coding sequences, initial alignment and tree
 - [Orthogroups](#orthogroups) - Reconciled gene tree and the seed gene's orthogroup
-- [Isoform selection](#isoform-selection) - One isoform per species in the orthogroup
+- [Isoform selection](#isoform-selection) - One isoform per species in the orthogroup (skipped with `--skip_isoform_selection`)
 - [Final alignment and tree](#final-alignment-and-tree) - Codon-aware alignment and maximum-likelihood tree
 - [SeqKit stats](#seqkit-stats) - Number and length of the sequences kept at each step
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
@@ -71,7 +71,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 <details markdown="1">
 <summary>Output files</summary>
 
-- `isosel/`
+- `isoforms/`
   - `<gene>_orthogroup_protein.fasta`: the orthogroup translated to protein ([SeqKit](https://bioinf.shenwei.me/seqkit/) `translate`).
   - `<gene>_isoforms.tsv`: species of each sequence, which [IsoSel](https://gitlab.in2p3.fr/guy.perriere/isosel) uses to group the isoforms of a species.
   - `<gene>_isosel.aln`, `<gene>_isosel.scores`, `<gene>_isosel.log`: IsoSel alignment, isoform scores and log.
@@ -81,6 +81,8 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 
 </details>
 
+With `--skip_isoform_selection`, this step does not run and `isoforms/` is not created: every sequence of the orthogroup goes on to the final alignment.
+
 ### Final alignment and tree
 
 <details markdown="1">
@@ -89,10 +91,11 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - `final/`
   - `<gene>_mafft.fas`: alignment of the selected coding sequences ([MAFFT](https://mafft.cbrc.jp/alignment/software/)).
   - `<gene>_mafft.clean_NT.fasta`, `<gene>_mafft.clean_AA.fasta`: codon-aware alignment refined by [MACSE](https://www.agap-ge2pop.org/macse/), in nucleotides and its translation.
-  - `<gene>.treefile`: final maximum-likelihood gene tree, in Newick format ([IQ-TREE](http://www.iqtree.org/)).
-  - `<gene>.iqtree`: IQ-TREE report, with the selected substitution model and the tree's log-likelihood.
+  - `<gene>.treefile`: final maximum-likelihood gene tree, in Newick format ([IQ-TREE](http://www.iqtree.org/)), with the branch supports as node labels (`SH-aLRT/UFBoot` by default; see `--iqtree_alrt`, `--iqtree_ufboot` and `--iqtree_abayes`).
+  - `<gene>.iqtree`: IQ-TREE report, with the substitution model and the tree's log-likelihood.
   - `<gene>.log`: IQ-TREE log.
-  - other IQ-TREE files (e.g. `<gene>.mldist`, `<gene>.contree`), depending on the options given to IQ-TREE.
+  - `<gene>.contree`, `<gene>.splits.nex`: consensus tree and support of each split from the ultrafast bootstrap (unless `--iqtree_ufboot 0`).
+  - other IQ-TREE files (e.g. `<gene>.mldist`), depending on the options given to IQ-TREE.
 
 </details>
 
@@ -102,7 +105,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 <summary>Output files</summary>
 
 - `stats/`
-  - `<gene>_seqkit_stats.tsv`: one row for each step's FASTA file: BLAST hits without duplicates (`*_uniq`), sequences renamed with species codes (`*_filtered`), longest ORFs (`*_clean`), orthogroup (`*_orthogroup`), selected isoforms (`*_isosel_cds`) and final codon alignment (`*_mafft.clean_NT`).
+  - `<gene>_seqkit_stats.tsv`: one row for each step's FASTA file: BLAST hits without duplicates (`*_uniq`), sequences renamed with species codes (`*_filtered`), longest ORFs (`*_clean`), orthogroup (`*_orthogroup`), selected isoforms (`*_isosel_cds`, unless `--skip_isoform_selection`) and final codon alignment (`*_mafft.clean_NT`).
 
 </details>
 

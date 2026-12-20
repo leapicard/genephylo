@@ -189,12 +189,25 @@ def validateInputParameters() {
     if (params.blast_taxids && params.blastdb_taxnames) {
         log.warn("--blast_taxids needs NCBI's taxonomy file taxonomy4blast.sqlite3, which is not downloaded with --blastdb_taxnames: unless the database folder holds it, BLAST will ignore --blast_taxids and search the whole database.")
     }
+    // IQ-TREE's ultrafast bootstrap needs at least 1000 replicates: catch a smaller number before the whole pipeline runs
+    // (a number given on the command line is a string: convert it)
+    def ufboot = params.iqtree_ufboot as Integer
+    if (ufboot && ufboot < 1000) {
+        error("--iqtree_ufboot must be 0 (no ultrafast bootstrap) or at least 1000: IQ-TREE's ultrafast bootstrap needs 1000 replicates or more.")
+    }
 }
 
 //
 // Generate methods description for MultiQC
 //
 def toolCitationText() {
+    // cite only the steps and IQ-TREE methods the run used
+    def iqtree_methods = [
+        params.iqtree_model  ? null : "ModelFinder (Kalyaanamoorthy et al. 2017)",
+        (params.iqtree_alrt as Integer)   ? "SH-aLRT (Guindon et al. 2010)" : null,
+        (params.iqtree_ufboot as Integer) ? "UFBoot (Hoang et al. 2018)" : null,
+        params.iqtree_abayes ? "aBayes (Anisimova et al. 2011)" : null
+    ].findAll { method -> method }
     def citation_text = [
             "Tools used in the workflow included:",
             "BLAST+ (Altschul et al. 1990; Camacho et al. 2009),",
@@ -204,11 +217,11 @@ def toolCitationText() {
             "MAFFT (Katoh and Standley 2013),",
             "FastTree (Price et al. 2010),",
             "Treerecs (Comte et al. 2020),",
-            "IsoSel (Philippon et al. 2017),",
+            params.skip_isoform_selection ? "" : "IsoSel (Philippon et al. 2017),",
             "MACSE (Ranwez et al. 2011; Ranwez et al. 2018),",
-            "IQ-TREE (Wong et al. 2026) with ModelFinder (Kalyaanamoorthy et al. 2017)",
+            iqtree_methods ? "IQ-TREE (Wong et al. 2026) with ${iqtree_methods.join(', ')}" : "IQ-TREE (Wong et al. 2026)",
             "and MultiQC (Ewels et al. 2016)."
-        ].join(' ').trim()
+        ].findAll { text -> text }.join(' ').trim()
 
     return citation_text
 }
@@ -223,13 +236,16 @@ def toolBibliographyText() {
             "<li>Katoh, K., & Standley, D. M. (2013). MAFFT multiple sequence alignment software version 7: improvements in performance and usability. Molecular Biology and Evolution, 30(4), 772–780. doi: 10.1093/molbev/mst010</li>",
             "<li>Price, M. N., Dehal, P. S., & Arkin, A. P. (2010). FastTree 2 – approximately maximum-likelihood trees for large alignments. PLoS One, 5(3), e9490. doi: 10.1371/journal.pone.0009490</li>",
             "<li>Comte, N., Morel, B., Hasić, D., Guéguen, L., Boussau, B., Daubin, V., Penel, S., Scornavacca, C., Gouy, M., Stamatakis, A., Tannier, E., & Parsons, D. P. (2020). Treerecs: an integrated phylogenetic tool, from sequences to reconciliations. Bioinformatics, 36(18), 4822–4824. doi: 10.1093/bioinformatics/btaa615</li>",
-            "<li>Philippon, H., Souvane, A., Brochier-Armanet, C., & Perrière, G. (2017). IsoSel: Protein Isoform Selector for phylogenetic reconstructions. PLoS One, 12(3), e0174250. doi: 10.1371/journal.pone.0174250</li>",
+            params.skip_isoform_selection ? "" : "<li>Philippon, H., Souvane, A., Brochier-Armanet, C., & Perrière, G. (2017). IsoSel: Protein Isoform Selector for phylogenetic reconstructions. PLoS One, 12(3), e0174250. doi: 10.1371/journal.pone.0174250</li>",
             "<li>Ranwez, V., Harispe, S., Delsuc, F., & Douzery, E. J. P. (2011). MACSE: Multiple Alignment of Coding SEquences accounting for frameshifts and stop codons. PLoS One, 6(9), e22594. doi: 10.1371/journal.pone.0022594</li>",
             "<li>Ranwez, V., Douzery, E. J. P., Cambon, C., Chantret, N., & Delsuc, F. (2018). MACSE v2: Toolkit for the Alignment of Coding Sequences Accounting for Frameshifts and Stop Codons. Molecular Biology and Evolution, 35(10), 2582–2584. doi: 10.1093/molbev/msy159</li>",
             "<li>Wong, T. K. F., Ly-Trong, N., Ren, H., Demotte, P., Banos, H., Roger, A. J., Susko, E., Bielow, C., De Maio, N., Goldman, N., Hahn, M. W., dos Reis, M., Vinh, L. S., Huttley, G., Lanfear, R., & Minh, B. Q. (2026). IQ-TREE 3: Phylogenomic Inference Software using Complex Evolutionary Models. Molecular Biology and Evolution, msag117. doi: 10.1093/molbev/msag117</li>",
-            "<li>Kalyaanamoorthy, S., Minh, B. Q., Wong, T. K. F., von Haeseler, A., & Jermiin, L. S. (2017). ModelFinder: fast model selection for accurate phylogenetic estimates. Nature Methods, 14(6), 587–589. doi: 10.1038/nmeth.4285</li>",
+            params.iqtree_model ? "" : "<li>Kalyaanamoorthy, S., Minh, B. Q., Wong, T. K. F., von Haeseler, A., & Jermiin, L. S. (2017). ModelFinder: fast model selection for accurate phylogenetic estimates. Nature Methods, 14(6), 587–589. doi: 10.1038/nmeth.4285</li>",
+            (params.iqtree_alrt as Integer) ? "<li>Guindon, S., Dufayard, J.-F., Lefort, V., Anisimova, M., Hordijk, W., & Gascuel, O. (2010). New algorithms and methods to estimate maximum-likelihood phylogenies: assessing the performance of PhyML 3.0. Systematic Biology, 59(3), 307–321. doi: 10.1093/sysbio/syq010</li>" : "",
+            (params.iqtree_ufboot as Integer) ? "<li>Hoang, D. T., Chernomor, O., von Haeseler, A., Minh, B. Q., & Vinh, L. S. (2018). UFBoot2: Improving the Ultrafast Bootstrap Approximation. Molecular Biology and Evolution, 35(2), 518–522. doi: 10.1093/molbev/msx281</li>" : "",
+            params.iqtree_abayes ? "<li>Anisimova, M., Gil, M., Dufayard, J.-F., Dessimoz, C., & Gascuel, O. (2011). Survey of branch support methods demonstrates accuracy, power, and robustness of fast likelihood-based approximation schemes. Systematic Biology, 60(5), 685–699. doi: 10.1093/sysbio/syr041</li>" : "",
             "<li>Ewels, P., Magnusson, M., Lundin, S., & Käller, M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics, 32(19), 3047–3048. doi: 10.1093/bioinformatics/btw354</li>"
-        ].join(' ').trim()
+        ].findAll { text -> text }.join(' ').trim()
 
     return reference_text
 }

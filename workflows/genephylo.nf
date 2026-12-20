@@ -90,7 +90,8 @@ workflow GENEPHYLO {
         params.blastdb_taxnames
             ? channel.value([ file(params.blastdb_taxnames, checkIfExists: true) ])
             : channel.value([]),
-        file("${projectDir}/assets/awk/cleanorfs.awk", checkIfExists: true)
+        file("${projectDir}/assets/awk/cleanorfs.awk", checkIfExists: true),
+        params.min_orf_length
     )
     ch_aln_in = PREPARE_CDS.out.fasta
 
@@ -115,13 +116,17 @@ workflow GENEPHYLO {
 
     //
     // SUBWORKFLOW: keep the best-aligned isoform of each species with IsoSel
+    // (with --skip_isoform_selection, every isoform of the orthogroup goes on to the final alignment)
     //
 
-    SELECT_ISOFORMS (
-        ch_orthogroup_out,
-        file("${projectDir}/assets/awk/isosel_buildmap.awk", checkIfExists: true)
-    )
-    ch_isosel_out = SELECT_ISOFORMS.out.fasta
+    ch_isosel_out = ch_orthogroup_out
+    if (!params.skip_isoform_selection) {
+        SELECT_ISOFORMS (
+            ch_orthogroup_out,
+            file("${projectDir}/assets/awk/isosel_buildmap.awk", checkIfExists: true)
+        )
+        ch_isosel_out = SELECT_ISOFORMS.out.fasta
+    }
 
     //
     // SUBWORKFLOW: final alignment, codon-aware refinement with MACSE and final phylogeny with IQ-TREE
@@ -132,13 +137,14 @@ workflow GENEPHYLO {
 
     //
     // MODULE: number and length of the sequences kept at each step, one table per gene
+    // (without isoform selection, its output is the orthogroup itself: count it once)
     //
     ch_seqkit_stats_in = ch_rmdup
         .mix(
             PREPARE_CDS.out.renamed,
             ch_aln_in,
             ch_orthogroup_out,
-            ch_isosel_out,
+            params.skip_isoform_selection ? channel.empty() : ch_isosel_out,
             ch_macse_out
         )
         .groupTuple()

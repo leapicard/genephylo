@@ -33,9 +33,9 @@
 4. Extract the coding sequence, keeping the longest ORF per sequence ([`TD2`](https://github.com/Markusjsommer/TD2))
 5. Initial alignment ([`MAFFT`](https://mafft.cbrc.jp/alignment/software/)) and fast gene tree ([`FastTree`](http://www.microbesonline.org/fasttree/))
 6. Reconcile the gene tree with the species tree ([`Treerecs`](https://project.inria.fr/treerecs/)) and select the orthogroup of each seed gene
-7. Keep one isoform per species in the orthogroup, the best-aligned one ([`IsoSel`](https://gitlab.in2p3.fr/guy.perriere/isosel))
+7. Keep one isoform per species in the orthogroup, the best-aligned one ([`IsoSel`](https://gitlab.in2p3.fr/guy.perriere/isosel)); optional
 8. Final alignment of the orthogroup ([`MAFFT`](https://mafft.cbrc.jp/alignment/software/)), refined codon by codon ([`MACSE`](https://www.agap-ge2pop.org/macse/))
-9. Final maximum-likelihood tree ([`IQ-TREE`](http://www.iqtree.org/))
+9. Final maximum-likelihood tree, with branch supports ([`IQ-TREE`](http://www.iqtree.org/))
 10. Count the sequences kept at each step ([`SeqKit`](https://bioinf.shenwei.me/seqkit/)) and gather them, with the software versions, in one report ([`MultiQC`](http://multiqc.info/))
 
 ## Usage

@@ -33,6 +33,11 @@ input:
       description: |
         awk program that keeps the longest ORF of each sequence and cleans its id.
       pattern: "*.awk"
+  - val_min_orf_length:
+      type: integer
+      description: |
+        Minimum length of the ORFs kept by TD2.LongOrfs, in amino acids, for
+        both long and short transcripts
 output:
   - fasta:
       type: file

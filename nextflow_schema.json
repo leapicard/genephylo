@@ -148,10 +148,34 @@
             "required": ["blast_type", "blast_coverage", "blast_identity", "blast_evalue", "blast_hits"],
             "fa_icon": "fas fa-align-left"
         },
+        "cds_options": {
+            "title": "Coding sequence options",
+            "type": "object",
+            "fa_icon": "fas fa-dna",
+            "description": "Options to find and translate the coding sequences of the BLAST hits.",
+            "properties": {
+                "genetic_code": {
+                    "type": "integer",
+                    "default": 1,
+                    "enum": [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 16, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
+                    "description": "NCBI genetic code used to find, translate and align the coding sequences, e.g. `2` for the vertebrate mitochondrial code.",
+                    "help_text": "Used by tblastn to translate the database (`-db_gencode`, with `--blast_type aa`), TD2 to find the ORFs (`--genetic-code`), SeqKit to translate the orthogroup for IsoSel (`--transl-table`) and MACSE to align codons (`-gc_def`). The list of codes is on [NCBI's genetic codes page](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi); codes 15, 32 and 33 are not available, as SeqKit or TD2 does not support them.",
+                    "fa_icon": "fas fa-table"
+                },
+                "min_orf_length": {
+                    "type": "integer",
+                    "default": 90,
+                    "minimum": 1,
+                    "description": "Minimum length of the ORFs kept by TD2, in amino acids.",
+                    "help_text": "BLAST hits with no ORF of this length are left out of the analysis. Lower it for genes coding short proteins. Sets both `--min-length` and `--absolute-min-length` of TD2.LongOrfs.",
+                    "fa_icon": "fas fa-ruler-horizontal"
+                }
+            }
+        },
         "phylogeny_options": {
             "title": "Phylogeny options",
             "type": "object",
-            "description": "",
+            "description": "Options for the gene tree reconciliation, the isoform selection and the final phylogeny.",
             "default": "",
             "required": ["species_tree"],
             "properties": {
@@ -160,6 +184,45 @@
                     "format": "file-path",
                     "exists": true,
                     "description": "Species tree (Newick) used by Treerecs to reconcile the gene trees."
+                },
+                "treerecs_threshold": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Contract the branches of the FastTree gene tree with a support below this value (0 to 1) before reconciliation with Treerecs (`--threshold`).",
+                    "help_text": "FastTree gives each branch a local support between 0 and 1. Treerecs then resolves the contracted branches with the fewest duplications and losses, so that poorly supported branches do not add duplications that split the orthogroup. By default, no branch is contracted.",
+                    "fa_icon": "fas fa-compress-alt"
+                },
+                "skip_isoform_selection": {
+                    "type": "boolean",
+                    "description": "Skip the isoform selection with IsoSel: every sequence of the orthogroup goes into the final alignment and tree.",
+                    "help_text": "Useful when the database holds a single isoform per gene. Otherwise, the final alignment and tree may hold several sequences per species.",
+                    "fa_icon": "fas fa-forward"
+                },
+                "iqtree_model": {
+                    "type": "string",
+                    "description": "Substitution model of the final IQ-TREE phylogeny (`-m`), e.g. `GTR+F+G4`. By default, ModelFinder picks the best-fit model.",
+                    "fa_icon": "fas fa-project-diagram"
+                },
+                "iqtree_ufboot": {
+                    "type": "integer",
+                    "default": 1000,
+                    "minimum": 0,
+                    "description": "Number of ultrafast bootstrap replicates of the final IQ-TREE phylogeny (`-B`, at least 1000). Set to 0 for none.",
+                    "fa_icon": "fas fa-redo"
+                },
+                "iqtree_alrt": {
+                    "type": "integer",
+                    "default": 1000,
+                    "minimum": 0,
+                    "description": "Number of SH-aLRT replicates of the final IQ-TREE phylogeny (`--alrt`). Set to 0 for none.",
+                    "help_text": "With `--iqtree_ufboot`, each branch of the final tree gets both supports, written `SH-aLRT/UFBoot`.",
+                    "fa_icon": "fas fa-redo"
+                },
+                "iqtree_abayes": {
+                    "type": "boolean",
+                    "description": "Add the approximate Bayes test to the branch supports of the final IQ-TREE phylogeny (`--abayes`).",
+                    "fa_icon": "fas fa-check-square"
                 }
             },
             "fa_icon": "fas fa-tree"
@@ -329,6 +392,9 @@
         },
         {
             "$ref": "#/$defs/blast_options"
+        },
+        {
+            "$ref": "#/$defs/cds_options"
         },
         {
             "$ref": "#/$defs/phylogeny_options"

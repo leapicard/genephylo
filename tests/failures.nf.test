@@ -137,4 +137,34 @@ nextflow_pipeline {
             assert (workflow.stdout + workflow.stderr).join('\n').contains('--blastdb_option current needs --blastdb_dir')
         }
     }
+
+    test("-profile test --genetic_code 15 - fails") {
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                genetic_code = 15
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('--genetic_code (15)')
+        }
+    }
+
+    test("-profile test --iqtree_ufboot 100 - fails") {
+
+        when {
+            params {
+                outdir        = "$outputDir"
+                iqtree_ufboot = 100
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('--iqtree_ufboot must be 0 (no ultrafast bootstrap) or at least 1000')
+        }
+    }
 }

@@ -76,17 +76,6 @@
             },
             [
                 "blast",
-                "blast/BLASTDB",
-                "blast/BLASTDB/mammals_db.fasta",
-                "blast/BLASTDB/mammals_db.fasta.fasta",
-                "blast/BLASTDB/mammals_db.fasta.fasta.ndb",
-                "blast/BLASTDB/mammals_db.fasta.fasta.nhr",
-                "blast/BLASTDB/mammals_db.fasta.fasta.nin",
-                "blast/BLASTDB/mammals_db.fasta.fasta.njs",
-                "blast/BLASTDB/mammals_db.fasta.fasta.not",
-                "blast/BLASTDB/mammals_db.fasta.fasta.nsq",
-                "blast/BLASTDB/mammals_db.fasta.fasta.ntf",
-                "blast/BLASTDB/mammals_db.fasta.fasta.nto",
                 "blast/TSTG1.fasta",
                 "blast/TSTG1.txt",
                 "blast/TSTG1_accessions.txt",
@@ -211,7 +200,7 @@
                 "stats/TSTG2_seqkit_stats.tsv"
             ]
         ],
-        "timestamp": "2026-12-18T07:53:07.421334819",
+        "timestamp": "2026-12-20T14:26:47.648832253",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"
@@ -710,25 +699,12 @@
             },
             [
                 "blast",
-                "blast/BLASTDB",
-                "blast/BLASTDB/mammals_db.fasta",
-                "blast/BLASTDB/mammals_db.fasta.fasta",
-                "blast/BLASTDB/mammals_db.fasta.fasta.ndb",
-                "blast/BLASTDB/mammals_db.fasta.fasta.nhr",
-                "blast/BLASTDB/mammals_db.fasta.fasta.nin",
-                "blast/BLASTDB/mammals_db.fasta.fasta.njs",
-                "blast/BLASTDB/mammals_db.fasta.fasta.not",
-                "blast/BLASTDB/mammals_db.fasta.fasta.nsq",
-                "blast/BLASTDB/mammals_db.fasta.fasta.ntf",
-                "blast/BLASTDB/mammals_db.fasta.fasta.nto",
                 "blast/TSTG1.fasta",
                 "blast/TSTG1.txt",
                 "blast/TSTG1_accessions.txt",
                 "blast/TSTG2.fasta",
                 "blast/TSTG2.txt",
                 "blast/TSTG2_accessions.txt",
-                "blast/taxdb",
-                "blast/taxdb/taxdb.ndb",
                 "final",
                 "final/GTRPMIX.nex",
                 "final/TSTG1.alninfo",
@@ -847,7 +823,7 @@
                 "stats/TSTG2_seqkit_stats.tsv"
             ]
         ],
-        "timestamp": "2026-12-19T16:51:15.507800724",
+        "timestamp": "2026-12-20T14:28:35.499190799",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"

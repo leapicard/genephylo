@@ -8,7 +8,9 @@ nextflow_pipeline {
 
         when {
             params {
-                outdir = "$outputDir"
+                outdir       = "$outputDir"
+                // the database is checked below: save it
+                save_blastdb = true
             }
         }
 

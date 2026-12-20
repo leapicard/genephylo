@@ -30,7 +30,7 @@ TSTG2,TSTG2_nt.fasta
 
 | Column      | Description                                                                                                                                                                                                                 |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`        | Gene name, without spaces. It names all the output files of that gene, and is used to find the seed gene's orthogroup in the reconciled tree.                                                                               |
+| `id`        | Gene name, without spaces and unique in the samplesheet. It names all the output files of that gene, and is used to find the seed gene's orthogroup in the reconciled tree.                                                 |
 | `fastafile` | FASTA file (`.fa`, `.fas` or `.fasta`) with the gene's seed sequence: a nucleotide coding sequence with `--blast_type nt` (searched with `blastn`), or a protein sequence with `--blast_type aa` (searched with `tblastn`). |
 
 An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline.

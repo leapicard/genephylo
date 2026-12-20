@@ -69,4 +69,72 @@ nextflow_pipeline {
             assert (workflow.stdout + workflow.stderr).join('\n').contains('--blastdb_taxdb and --blastdb_taxnames cannot be used together')
         }
     }
+
+    test("-profile test --input with duplicate ids - fails") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                // no test samplesheet repeats an id: write one that does (full URLs, as for --input above)
+                def samplesheet = new File("$outputDir/duplicate_ids.csv")
+                samplesheet.parentFile.mkdirs()
+                samplesheet.text = [
+                    'id,fastafile',
+                    'TSTG1,https://raw.githubusercontent.com/nf-core/test-datasets/genephylo/testdata/blastquery/TSTG1_nt.fasta',
+                    'TSTG1,https://raw.githubusercontent.com/nf-core/test-datasets/genephylo/testdata/blastquery/TSTG2_nt.fasta'
+                ].join('\n') + '\n'
+                input = samplesheet.path
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('Detected duplicate entries: [id:TSTG1]')
+        }
+    }
+
+    test("-profile test without --species_tree - fails") {
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                species_tree = null
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('Missing required parameter(s): species_tree')
+        }
+    }
+
+    test("-profile test --blastdb_option build without --blastdb_buildmap - fails") {
+
+        when {
+            params {
+                outdir           = "$outputDir"
+                blastdb_buildmap = null
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('--blastdb_option build needs both --blastdb_build')
+        }
+    }
+
+    test("-profile test --blastdb_option current without --blastdb_dir - fails") {
+
+        when {
+            params {
+                outdir         = "$outputDir"
+                blastdb_option = 'current'
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('--blastdb_option current needs --blastdb_dir')
+        }
+    }
 }

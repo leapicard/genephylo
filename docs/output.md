@@ -27,8 +27,8 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 <summary>Output files</summary>
 
 - `blast/`
-  - `BLASTDB/`: the BLAST database with `--blastdb_option update` (downloaded) or `build` (built from `--blastdb_build`). A downloaded NCBI database can be very large.
-  - `taxdb/`: NCBI's BLAST taxonomy files (`taxdb.btd`, `taxdb.bti`), when they were downloaded separately from the database. Can be reused offline with `--blastdb_taxdb`.
+  - `BLASTDB/`: the BLAST database with `--blastdb_option update` (downloaded) or `build` (built from `--blastdb_build`), only with `--save_blastdb`. A downloaded NCBI database can be very large.
+  - `taxdb/`: NCBI's BLAST taxonomy files (`taxdb.btd`, `taxdb.bti`), when they were downloaded separately from the database, only with `--save_blastdb`. Can be reused offline with `--blastdb_taxdb`.
   - `<gene>.txt`: BLAST hits of the seed sequence, tabular (`sseqid staxids sscinames`).
   - `<gene>_accessions.txt`: accessions of the hits, one per line.
   - `<gene>.fasta`: sequences of the hits, retrieved from the database.

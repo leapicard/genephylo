@@ -9,11 +9,13 @@ nextflow_pipeline {
 
         when {
             params {
-                outdir     = "$outputDir"
+                outdir       = "$outputDir"
                 // protein queries: tblastn against the nucleotide database
                 // params from the test profile are not visible here: give the full URL
-                input      = 'https://raw.githubusercontent.com/nf-core/test-datasets/genephylo/samplesheet/v1.0/test_samplesheet_aa.csv'
-                blast_type = 'aa'
+                input        = 'https://raw.githubusercontent.com/nf-core/test-datasets/genephylo/samplesheet/v1.0/test_samplesheet_aa.csv'
+                blast_type   = 'aa'
+                // the database is checked below: save it
+                save_blastdb = true
             }
         }
 

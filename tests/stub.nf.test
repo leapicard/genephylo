@@ -38,6 +38,8 @@ nextflow_pipeline {
                 // NCBI database downloaded together with taxdb
                 blastdb_option   = 'update'
                 blastdb_taxnames = null
+                // the other stubs check that the database is not saved by default
+                save_blastdb     = true
             }
         }
 

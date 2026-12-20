@@ -33,11 +33,17 @@ nextflow_pipeline {
             def outputs_in = { dir, suffix ->
                 new File("${params.outdir}/${dir}").listFiles().findAll { output -> output.name.endsWith(suffix) }.sort { output -> output.name }
             }
+            // support labels of the internal branches of a Newick tree, e.g. "/0.981" in ")/0.981:0.0058"
+            def all_supports = { trees, check -> !trees.isEmpty() && trees.every { tree ->
+                def labels = tree.text.findAll(/\)([^:,();]+)/) { _match, label -> label }
+                !labels.isEmpty() && labels.every { label -> check(label) }
+            } }
             def unstable_outputs = [
                 // orthogroup of each gene, whatever the order Treerecs gave it in
                 orthogroups  : outputs_in('orthogroups', '_orthogroup_ids.txt').collectEntries { ids -> [ (ids.name): ids.readLines().sort() ] },
-                // final trees with their aBayes supports, without branch lengths
-                iqtree_trees : outputs_in('final', '.treefile').collectEntries { tree -> [ (tree.name): tree.text.trim().replaceAll(/:[-0-9.eE]+/, '') ] },
+                // final tree topologies, without branch lengths or supports: IQ-TREE's -nt AUTO (set by the nf-core
+                // module) can change the supports between runs; the supports are checked below
+                iqtree_trees : outputs_in('final', '.treefile').collectEntries { tree -> [ (tree.name): tree.text.trim().replaceAll(/:[-0-9.eE]+/, '').replaceAll(/\)[^,();]+/, ')') ] },
                 // substitution model given with --iqtree_model
                 iqtree_models: outputs_in('final', '.iqtree').collectEntries { report -> [ (report.name): report.readLines().find { line -> line.startsWith('Model of substitution') } ] }
             ]
@@ -54,7 +60,11 @@ nextflow_pipeline {
                     unstable_outputs
                 ).match() },
                 // isoform selection skipped: nothing published for it
-                { assert !new File("${params.outdir}/isoforms").exists() }
+                { assert !new File("${params.outdir}/isoforms").exists() },
+                // every internal branch of the final trees has an aBayes support only (no SH-aLRT, no UFBoot), from 0 to 1
+                { assert all_supports(outputs_in('final', '.treefile')) { label ->
+                    label ==~ /\/[0-9.]+/ && label.substring(1).toBigDecimal() <= 1
+                } }
             )
         }
     }

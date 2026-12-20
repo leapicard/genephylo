@@ -188,21 +188,57 @@
                 "multiqc_seqkit_stats.txt:md5,a8e90f7c2ed2dcebc08e4d7125fddfa1",
                 "seqkit-stats-seqcounts-plot.txt:md5,9f01159a492d9817d464a688054d9f17",
                 "seqkit-stats-table.txt:md5,873926e2c26934a3aa8a9c7cce393e36",
-                "TSTG1.recphylo.xml:md5,38e1ff724c682ed436dcad865564412b",
                 "TSTG1_orthogroup.fa:md5,b31e0c70908174b0e6bce1e8c03cc21a",
                 "TSTG1_orthogroup.log:md5,5bd06686a8e7cb2eb7c4fbd0ddb8ab3d",
-                "TSTG1_orthogroup_ids.txt:md5,abd469f4d3c27f89aee699d5de432439",
-                "TSTG2.recphylo.xml:md5,ec7678f1bd2c30deba256331ad1c19e1",
                 "TSTG2_orthogroup.fa:md5,85ac1cdd161ebbe548590e39886cef97",
                 "TSTG2_orthogroup.log:md5,9f04338ace319f5aa0267c72299dd39c",
-                "TSTG2_orthogroup_ids.txt:md5,d277f63904dfb852011d99857427f570",
                 "TSTG1_seqkit_stats.tsv:md5,41ded8e0d078b7021fa860c788a3ce53",
                 "TSTG2_seqkit_stats.tsv:md5,4218b2ead5ed7ef156dc631a6bf78f78"
             ],
             {
+                "orthogroups": {
+                    "TSTG1_orthogroup_ids.txt": [
+                        "BOSTAU|TSTG1|NM_001365209.2",
+                        "BOSTAU|TSTG1|NM_001365210.1",
+                        "CALJAC|TSTG1|XM_061421242.1",
+                        "CANLUF|TSTG1|XM_062051669.2",
+                        "CANLUF|TSTG1|XM_062051671.1",
+                        "EQUCAB|TSTG1|XM_056635060.1",
+                        "FELCAT|TSTG1|XM_062653400.1",
+                        "GORGOG|TSTG1|XM_061660592.1",
+                        "HOMSAP|TSTG1|NM_001337536.2",
+                        "HOMSAP|TSTG1|NM_001337538.1",
+                        "LOXAFR|TSTG1|XM_056478852.1",
+                        "MACMUL|TSTG1|XM_061055892.2",
+                        "MUSMUS|Tstg1|NM_001306825.2",
+                        "ORYCUN|TSTG1|XM_060374862.1",
+                        "OVIARI|TSTG1|XM_059875083.1",
+                        "PANTRO|TSTG1|XM_063440328.2",
+                        "RATNOR|Tstg1|NM_001394069.2",
+                        "SUSSCR|TSTG1|XM_060123819.1"
+                    ],
+                    "TSTG2_orthogroup_ids.txt": [
+                        "BOSTAU|TSTG2|NM_001396071.1",
+                        "CANLUF|TSTG2|XM_054216387.1",
+                        "EQUCAB|TSTG2|XM_056207823.1",
+                        "EQUCAB|TSTG2|XM_056207824.1",
+                        "GORGOG|TSTG2|XM_063863828.2",
+                        "HOMSAP|TSTG2|NM_001365735.1",
+                        "HOMSAP|TSTG2|NM_001365736.1",
+                        "LOXAFR|TSTG2|XM_058963618.2",
+                        "MACMUL|TSTG2|XM_059499220.1",
+                        "MUSMUS|Tstg2|NM_001395121.1",
+                        "ORYCUN|TSTG2|XM_055134142.1",
+                        "OVIARI|TSTG2|XM_060027721.1",
+                        "PANTRO|TSTG2|XM_063851639.1",
+                        "PANTRO|TSTG2|XM_063851640.1",
+                        "RATNOR|Tstg2|NM_001312960.1",
+                        "SUSSCR|TSTG2|XM_054488745.1"
+                    ]
+                },
                 "iqtree_trees": {
-                    "TSTG1.treefile": "(HOMSAP|TSTG1|NM_001337538.1,(((((LOXAFR|TSTG1|XM_056478852.1,((((CANLUF|TSTG1|XM_062051669.2,CANLUF|TSTG1|XM_062051671.1)/1,FELCAT|TSTG1|XM_062653400.1)/1,EQUCAB|TSTG1|XM_056635060.1)/0.333,(((BOSTAU|TSTG1|NM_001365210.1,BOSTAU|TSTG1|NM_001365209.2)/1,OVIARI|TSTG1|XM_059875083.1)/1,SUSSCR|TSTG1|XM_060123819.1)/1)/1)/0.826,(ORYCUN|TSTG1|XM_060374862.1,(RATNOR|Tstg1|NM_001394069.2,MUSMUS|Tstg1|NM_001306825.2)/1)/0.351)/1,CALJAC|TSTG1|XM_061421242.1)/0.999,MACMUL|TSTG1|XM_061055892.2)/1,(PANTRO|TSTG1|XM_063440328.2,GORGOG|TSTG1|XM_061660592.1)/0.333)/0.956,HOMSAP|TSTG1|NM_001337536.2);",
-                    "TSTG2.treefile": "(PANTRO|TSTG2|XM_063851640.1,((HOMSAP|TSTG2|NM_001365735.1,HOMSAP|TSTG2|NM_001365736.1)/0.981,(GORGOG|TSTG2|XM_063863828.2,(MACMUL|TSTG2|XM_059499220.1,(((((EQUCAB|TSTG2|XM_056207823.1,EQUCAB|TSTG2|XM_056207824.1)/1,(SUSSCR|TSTG2|XM_054488745.1,(OVIARI|TSTG2|XM_060027721.1,BOSTAU|TSTG2|NM_001396071.1)/1)/1)/0.604,CANLUF|TSTG2|XM_054216387.1)/1,LOXAFR|TSTG2|XM_058963618.2)/0.488,(ORYCUN|TSTG2|XM_055134142.1,(RATNOR|Tstg2|NM_001312960.1,MUSMUS|Tstg2|NM_001395121.1)/1)/0.806)/1)/0.97)/1)/1,PANTRO|TSTG2|XM_063851639.1);"
+                    "TSTG1.treefile": "(HOMSAP|TSTG1|NM_001337538.1,(((((LOXAFR|TSTG1|XM_056478852.1,((((CANLUF|TSTG1|XM_062051669.2,CANLUF|TSTG1|XM_062051671.1),FELCAT|TSTG1|XM_062653400.1),EQUCAB|TSTG1|XM_056635060.1),(((BOSTAU|TSTG1|NM_001365210.1,BOSTAU|TSTG1|NM_001365209.2),OVIARI|TSTG1|XM_059875083.1),SUSSCR|TSTG1|XM_060123819.1))),(ORYCUN|TSTG1|XM_060374862.1,(RATNOR|Tstg1|NM_001394069.2,MUSMUS|Tstg1|NM_001306825.2))),CALJAC|TSTG1|XM_061421242.1),MACMUL|TSTG1|XM_061055892.2),(PANTRO|TSTG1|XM_063440328.2,GORGOG|TSTG1|XM_061660592.1)),HOMSAP|TSTG1|NM_001337536.2);",
+                    "TSTG2.treefile": "(PANTRO|TSTG2|XM_063851640.1,((HOMSAP|TSTG2|NM_001365735.1,HOMSAP|TSTG2|NM_001365736.1),(GORGOG|TSTG2|XM_063863828.2,(MACMUL|TSTG2|XM_059499220.1,(((((EQUCAB|TSTG2|XM_056207823.1,EQUCAB|TSTG2|XM_056207824.1),(SUSSCR|TSTG2|XM_054488745.1,(OVIARI|TSTG2|XM_060027721.1,BOSTAU|TSTG2|NM_001396071.1))),CANLUF|TSTG2|XM_054216387.1),LOXAFR|TSTG2|XM_058963618.2),(ORYCUN|TSTG2|XM_055134142.1,(RATNOR|Tstg2|NM_001312960.1,MUSMUS|Tstg2|NM_001395121.1)))))),PANTRO|TSTG2|XM_063851639.1);"
                 },
                 "iqtree_models": {
                     "TSTG1.iqtree": "Model of substitution: HKY+F+G4",
@@ -210,7 +246,7 @@
                 }
             }
         ],
-        "timestamp": "2026-12-21T02:31:54.254332797",
+        "timestamp": "2026-12-21T05:31:05.555721358",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"

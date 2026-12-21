@@ -23,6 +23,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 - [#47](https://github.com/nf-core/genephylo/pull/47) - Branch supports for the final IQ-TREE tree: SH-aLRT (`--iqtree_alrt`) and ultrafast bootstrap (`--iqtree_ufboot`), 1000 replicates each by default, and the approximate Bayes test (`--iqtree_abayes`); `--iqtree_model` to give the substitution model instead of ModelFinder. IQ-TREE runs with a fixed seed (@leapicard)
 - [#47](https://github.com/nf-core/genephylo/pull/47) - `--treerecs_threshold` to contract the gene tree branches with a low support before reconciliation, and `--skip_isoform_selection` to skip IsoSel, shown as a dashed line on the metro map (@leapicard)
 - [#47](https://github.com/nf-core/genephylo/pull/47) - Pipeline nf-test with non-default options, and validation failure tests for `--genetic_code` and `--iqtree_ufboot` (@leapicard)
+- [#52](https://github.com/nf-core/genephylo/pull/52) - Sequences of species missing from the species tree no longer make Treerecs fail: they are removed from the gene tree before the reconciliation (local module `PRUNE_GENETREE`), then added back to the orthogroup when the full gene tree places them within it, next to orthogroup sequences only (local module `REINTEGRATE_SPECIES`). `--skip_missing_species` leaves them out (@leapicard)
 
 ### `Changed`
 

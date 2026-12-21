@@ -46,6 +46,12 @@
                     "mafft": 7.52,
                     "pigz": 2.8
                 },
+                "PRUNE_GENETREE": {
+                    "python": "3.10.4"
+                },
+                "REINTEGRATE_SPECIES": {
+                    "python": "3.10.4"
+                },
                 "RENAME_SEQS": {
                     "python": "3.10.4"
                 },
@@ -189,10 +195,18 @@
                 "orthogroups/TSTG1_orthogroup.fa",
                 "orthogroups/TSTG1_orthogroup.log",
                 "orthogroups/TSTG1_orthogroup_ids.txt",
+                "orthogroups/TSTG1_pruned.log",
+                "orthogroups/TSTG1_pruned.nwk",
+                "orthogroups/TSTG1_reintegrated.log",
+                "orthogroups/TSTG1_reintegrated_ids.txt",
                 "orthogroups/TSTG2.recphylo.xml",
                 "orthogroups/TSTG2_orthogroup.fa",
                 "orthogroups/TSTG2_orthogroup.log",
                 "orthogroups/TSTG2_orthogroup_ids.txt",
+                "orthogroups/TSTG2_pruned.log",
+                "orthogroups/TSTG2_pruned.nwk",
+                "orthogroups/TSTG2_reintegrated.log",
+                "orthogroups/TSTG2_reintegrated_ids.txt",
                 "pipeline_info",
                 "pipeline_info/nf_core_genephylo_software_mqc_versions.yml",
                 "stats",
@@ -200,7 +214,7 @@
                 "stats/TSTG2_seqkit_stats.tsv"
             ]
         ],
-        "timestamp": "2026-12-21T02:32:38.010695783",
+        "timestamp": "2026-12-22T06:25:24.876147266",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"
@@ -252,6 +266,12 @@
                 "MAFFT_INITIAL": {
                     "mafft": 7.52,
                     "pigz": 2.8
+                },
+                "PRUNE_GENETREE": {
+                    "python": "3.10.4"
+                },
+                "REINTEGRATE_SPECIES": {
+                    "python": "3.10.4"
                 },
                 "RENAME_SEQS": {
                     "python": "3.10.4"
@@ -398,10 +418,18 @@
                 "orthogroups/TSTG1_orthogroup.fa",
                 "orthogroups/TSTG1_orthogroup.log",
                 "orthogroups/TSTG1_orthogroup_ids.txt",
+                "orthogroups/TSTG1_pruned.log",
+                "orthogroups/TSTG1_pruned.nwk",
+                "orthogroups/TSTG1_reintegrated.log",
+                "orthogroups/TSTG1_reintegrated_ids.txt",
                 "orthogroups/TSTG2.recphylo.xml",
                 "orthogroups/TSTG2_orthogroup.fa",
                 "orthogroups/TSTG2_orthogroup.log",
                 "orthogroups/TSTG2_orthogroup_ids.txt",
+                "orthogroups/TSTG2_pruned.log",
+                "orthogroups/TSTG2_pruned.nwk",
+                "orthogroups/TSTG2_reintegrated.log",
+                "orthogroups/TSTG2_reintegrated_ids.txt",
                 "pipeline_info",
                 "pipeline_info/nf_core_genephylo_software_mqc_versions.yml",
                 "stats",
@@ -409,7 +437,7 @@
                 "stats/TSTG2_seqkit_stats.tsv"
             ]
         ],
-        "timestamp": "2026-12-21T02:33:11.129692155",
+        "timestamp": "2026-12-22T06:26:01.861364148",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"
@@ -458,6 +486,12 @@
                 "MAFFT_INITIAL": {
                     "mafft": 7.52,
                     "pigz": 2.8
+                },
+                "PRUNE_GENETREE": {
+                    "python": "3.10.4"
+                },
+                "REINTEGRATE_SPECIES": {
+                    "python": "3.10.4"
                 },
                 "RENAME_SEQS": {
                     "python": "3.10.4"
@@ -602,10 +636,18 @@
                 "orthogroups/TSTG1_orthogroup.fa",
                 "orthogroups/TSTG1_orthogroup.log",
                 "orthogroups/TSTG1_orthogroup_ids.txt",
+                "orthogroups/TSTG1_pruned.log",
+                "orthogroups/TSTG1_pruned.nwk",
+                "orthogroups/TSTG1_reintegrated.log",
+                "orthogroups/TSTG1_reintegrated_ids.txt",
                 "orthogroups/TSTG2.recphylo.xml",
                 "orthogroups/TSTG2_orthogroup.fa",
                 "orthogroups/TSTG2_orthogroup.log",
                 "orthogroups/TSTG2_orthogroup_ids.txt",
+                "orthogroups/TSTG2_pruned.log",
+                "orthogroups/TSTG2_pruned.nwk",
+                "orthogroups/TSTG2_reintegrated.log",
+                "orthogroups/TSTG2_reintegrated_ids.txt",
                 "pipeline_info",
                 "pipeline_info/nf_core_genephylo_software_mqc_versions.yml",
                 "stats",
@@ -613,7 +655,7 @@
                 "stats/TSTG2_seqkit_stats.tsv"
             ]
         ],
-        "timestamp": "2026-12-21T02:33:45.376095418",
+        "timestamp": "2026-12-22T06:26:38.517693398",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"
@@ -669,6 +711,12 @@
                     "mafft": 7.52,
                     "pigz": 2.8
                 },
+                "PRUNE_GENETREE": {
+                    "python": "3.10.4"
+                },
+                "REINTEGRATE_SPECIES": {
+                    "python": "3.10.4"
+                },
                 "RENAME_SEQS": {
                     "python": "3.10.4"
                 },
@@ -812,10 +860,18 @@
                 "orthogroups/TSTG1_orthogroup.fa",
                 "orthogroups/TSTG1_orthogroup.log",
                 "orthogroups/TSTG1_orthogroup_ids.txt",
+                "orthogroups/TSTG1_pruned.log",
+                "orthogroups/TSTG1_pruned.nwk",
+                "orthogroups/TSTG1_reintegrated.log",
+                "orthogroups/TSTG1_reintegrated_ids.txt",
                 "orthogroups/TSTG2.recphylo.xml",
                 "orthogroups/TSTG2_orthogroup.fa",
                 "orthogroups/TSTG2_orthogroup.log",
                 "orthogroups/TSTG2_orthogroup_ids.txt",
+                "orthogroups/TSTG2_pruned.log",
+                "orthogroups/TSTG2_pruned.nwk",
+                "orthogroups/TSTG2_reintegrated.log",
+                "orthogroups/TSTG2_reintegrated_ids.txt",
                 "pipeline_info",
                 "pipeline_info/nf_core_genephylo_software_mqc_versions.yml",
                 "stats",
@@ -823,7 +879,7 @@
                 "stats/TSTG2_seqkit_stats.tsv"
             ]
         ],
-        "timestamp": "2026-12-21T02:34:22.955696265",
+        "timestamp": "2026-12-22T06:27:15.537473093",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"

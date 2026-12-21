@@ -3,7 +3,9 @@ name: "extract_orthogroup"
 description: |
   Reconcile each gene tree with the species tree using Treerecs, select the
   orthogroup holding the gene of interest, and extract the CDS of that
-  orthogroup with SeqKit.
+  orthogroup with SeqKit. Sequences of species missing from the species tree
+  are removed from the gene tree before Treerecs, and added back to the
+  orthogroup when the full gene tree places them within it (optional).
 keywords:
   - orthology
   - orthogroup
@@ -11,8 +13,10 @@ keywords:
   - treerecs
   - phylogeny
 components:
+  - prune/genetree
   - treerecs
   - filter/orthogroup
+  - reintegrate/species
   - seqkit/grep
 input:
   - ch_tree:
@@ -34,6 +38,11 @@ input:
         Species tree in Newick format, with leaves named by the species codes
         used in the sequence names
       pattern: "*.{nwk,newick,tree}"
+  - val_skip_missing_species:
+      type: boolean
+      description: |
+        Do not add back to the orthogroup the sequences of species missing from
+        the species tree
 output:
   - fasta:
       type: file

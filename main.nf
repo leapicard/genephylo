@@ -30,6 +30,7 @@ include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_gene
 params {
     save_blastdb: Boolean
     skip_isoform_selection: Boolean
+    skip_missing_species: Boolean
     iqtree_ufboot: Integer
     iqtree_alrt: Integer
     iqtree_abayes: Boolean

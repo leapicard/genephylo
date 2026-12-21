@@ -110,7 +110,8 @@ workflow GENEPHYLO {
     EXTRACT_ORTHOGROUP (
         ch_fasttree_out,
         ch_aln_in,
-        file(params.species_tree, checkIfExists: true)
+        file(params.species_tree, checkIfExists: true),
+        params.skip_missing_species
     )
     ch_orthogroup_out = EXTRACT_ORTHOGROUP.out.fasta
 

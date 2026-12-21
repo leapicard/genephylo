@@ -18,6 +18,23 @@
 include { GENEPHYLO  } from './workflows/genephylo'
 include { PIPELINE_INITIALISATION } from './subworkflows/local/utils_nfcore_genephylo_pipeline'
 include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_genephylo_pipeline'
+
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    TYPED PARAMETERS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+// With strict syntax, Nextflow passes command-line values as strings unless their type is declared here:
+// `--save_blastdb false` would be the string "false", which is true. Defaults are set in nextflow.config.
+params {
+    save_blastdb: Boolean
+    skip_isoform_selection: Boolean
+    iqtree_ufboot: Integer
+    iqtree_alrt: Integer
+    iqtree_abayes: Boolean
+}
+
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     NAMED WORKFLOWS FOR PIPELINE

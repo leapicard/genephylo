@@ -7,27 +7,27 @@
                 "nf-core": {
                     "blast/blastdbcmd": {
                         "branch": "master",
-                        "git_sha": "9d07c408cb1e19af8b033c43fe8d23dc4635163d",
+                        "git_sha": "0c263c25e71079351976a66a0d360c2a1931e95c",
                         "installed_by": ["modules"]
                     },
                     "blast/blastn": {
                         "branch": "master",
-                        "git_sha": "9d07c408cb1e19af8b033c43fe8d23dc4635163d",
+                        "git_sha": "dbd369826ff92641e8c1582ea7aea4f84f8b7a97",
                         "installed_by": ["modules"]
                     },
                     "blast/makeblastdb": {
                         "branch": "master",
-                        "git_sha": "5a4fbc6ad17ad8701a12824e3ae9138b5a861d6d",
+                        "git_sha": "0c263c25e71079351976a66a0d360c2a1931e95c",
                         "installed_by": ["modules"]
                     },
                     "blast/tblastn": {
                         "branch": "master",
-                        "git_sha": "9d07c408cb1e19af8b033c43fe8d23dc4635163d",
+                        "git_sha": "dbd369826ff92641e8c1582ea7aea4f84f8b7a97",
                         "installed_by": ["modules"]
                     },
                     "blast/updateblastdb": {
                         "branch": "master",
-                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+                        "git_sha": "0c263c25e71079351976a66a0d360c2a1931e95c",
                         "installed_by": ["modules"]
                     },
                     "fasttree": {
@@ -52,7 +52,7 @@
                     },
                     "macse/refinealignment": {
                         "branch": "master",
-                        "git_sha": "5a4fbc6ad17ad8701a12824e3ae9138b5a861d6d",
+                        "git_sha": "1e67120e80760e90c069d4ada2ad09539af140c0",
                         "installed_by": ["modules"]
                     },
                     "mafft/align": {
@@ -97,7 +97,7 @@
                     },
                     "treerecs": {
                         "branch": "master",
-                        "git_sha": "a815f01c46e5b703d8879086f673b79d88fc4b54",
+                        "git_sha": "621089bcf425dca9ed53f5df904ecdc2a158aa72",
                         "installed_by": ["modules"]
                     }
                 }

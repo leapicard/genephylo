@@ -47,7 +47,7 @@ An [example samplesheet](../assets/samplesheet.csv) has been provided with the p
 
 The database is not saved in the results folder by default, as a downloaded NCBI database can be very large. To keep it, for example to reuse it in later runs with `--blastdb_option current`, add `--save_blastdb`: the database is then saved in `<OUTDIR>/blast/BLASTDB/`, and the taxonomy files, when downloaded separately, in `<OUTDIR>/blast/taxdb/`.
 
-The search itself is tuned with `--blast_identity`, `--blast_coverage`, `--blast_evalue` and `--blast_hits`, and can be restricted to some taxa with `--blast_taxids`. `--blast_identity` only applies to `blastn` (`--blast_type nt`), as `tblastn` has no identity threshold. `--blast_taxids` also keeps the descendants of each taxid (e.g. `9443` for all primates), but only if NCBI's taxonomy file `taxonomy4blast.sqlite3`, which comes with the taxonomy files, is available: otherwise BLAST ignores it and searches the whole database, as with `--blastdb_taxnames`. See the [parameter documentation](https://nf-co.re/genephylo/parameters) for details.
+The search itself is tuned with `--blast_identity`, `--blast_coverage`, `--blast_evalue` and `--blast_hits`, and can be restricted to some taxa with `--blast_taxids`. `--blast_identity` only applies to `blastn` (`--blast_type nt`), as `tblastn` has no identity threshold. `--blast_taxids` also keeps the descendants of each taxid (e.g. `9443` for all primates). BLAST filters by taxid with NCBI's taxonomy file `taxonomy4blast.sqlite3`, which comes with `taxdb` and is used along with it. With `--blastdb_taxnames`, `taxdb` is not used: BLAST then ignores `--blast_taxids` and searches the whole database, unless the database folder holds `taxonomy4blast.sqlite3`. See the [parameter documentation](https://nf-co.re/genephylo/parameters) for details.
 
 ### Species names
 
@@ -62,9 +62,6 @@ Each BLAST hit is renamed `SPECIES|GENE|ACCESSION`, where `SPECIES` is a code bu
   ```
 
 A taxid without a scientific name keeps its taxid as species code, and its sequences will then not match the species tree.
-
-> [!NOTE]
-> With `-profile conda`, downloading NCBI databases or `taxdb` (`update`, and `build` without `--blastdb_taxnames`) needs `curl` installed on the system, in `/usr/bin` or `/usr/local/bin`: NCBI's `update_blastdb.pl` does not use the `curl` of the conda environment. Container profiles are not affected.
 
 ## Species tree
 

@@ -142,7 +142,7 @@
                     "type": ["string", "integer"],
                     "pattern": "^\\d+(,\\d+)*$",
                     "description": "Comma-separated NCBI taxids to restrict the search to, with their descendants, e.g. `9606,10090` (`-taxids`).",
-                    "help_text": "BLAST needs NCBI's taxonomy file `taxonomy4blast.sqlite3`, which comes with the taxonomy files (`taxdb.tar.gz`), to filter by taxid. Without it, BLAST ignores `--blast_taxids` and searches the whole database, so it has no effect with `--blastdb_taxnames`."
+                    "help_text": "BLAST filters by taxid with NCBI's taxonomy file `taxonomy4blast.sqlite3`, which comes with `taxdb` (`taxdb.tar.gz`) and is used along with it. With `--blastdb_taxnames`, `taxdb` is not used: BLAST then ignores `--blast_taxids` and searches the whole database, unless the database folder holds `taxonomy4blast.sqlite3`."
                 }
             },
             "required": ["blast_type", "blast_coverage", "blast_identity", "blast_evalue", "blast_hits"],

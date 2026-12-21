@@ -90,7 +90,7 @@ With `--skip_isoform_selection`, this step does not run and `isoforms/` is not c
 
 - `final/`
   - `<gene>_mafft.fas`: alignment of the selected coding sequences ([MAFFT](https://mafft.cbrc.jp/alignment/software/)).
-  - `<gene>_mafft.clean_NT.fasta`, `<gene>_mafft.clean_AA.fasta`: codon-aware alignment refined by [MACSE](https://www.agap-ge2pop.org/macse/), in nucleotides and its translation.
+  - `<gene>_mafft_NT.fas`, `<gene>_mafft_AA.fas`: codon-aware alignment refined by [MACSE](https://www.agap-ge2pop.org/macse/), in nucleotides and its translation.
   - `<gene>.treefile`: final maximum-likelihood gene tree, in Newick format ([IQ-TREE](http://www.iqtree.org/)), with the branch supports as node labels (`SH-aLRT/UFBoot` by default; see `--iqtree_alrt`, `--iqtree_ufboot` and `--iqtree_abayes`).
   - `<gene>.iqtree`: IQ-TREE report, with the substitution model and the tree's log-likelihood.
   - `<gene>.log`: IQ-TREE log.
@@ -105,7 +105,7 @@ With `--skip_isoform_selection`, this step does not run and `isoforms/` is not c
 <summary>Output files</summary>
 
 - `stats/`
-  - `<gene>_seqkit_stats.tsv`: one row for each step's FASTA file: BLAST hits without duplicates (`*_uniq`), sequences renamed with species codes (`*_filtered`), longest ORFs (`*_clean`), orthogroup (`*_orthogroup`), selected isoforms (`*_isosel_cds`, unless `--skip_isoform_selection`) and final codon alignment (`*_mafft.clean_NT`).
+  - `<gene>_seqkit_stats.tsv`: one row for each step's FASTA file: BLAST hits without duplicates (`*_uniq`), sequences renamed with species codes (`*_filtered`), longest ORFs (`*_clean`), orthogroup (`*_orthogroup`), selected isoforms (`*_isosel_cds`, unless `--skip_isoform_selection`) and final codon alignment (`*_mafft_NT`).
 
 </details>
 

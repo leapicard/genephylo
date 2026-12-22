@@ -12,14 +12,17 @@
 %%metro files: final_out | FASTA | Alignment\nand tree
 %%metro file: report_out | HTML | MultiQC
 %%metro line: main | One run per seed gene | #24B064
+%%metro line: skip_missing | --skip_missing_species | #24B064 | dashed
 %%metro line: skip_isosel | --skip_isoform_selection | #24B064 | dashed
 %%metro process: blastdb_in | :BLAST_(UPDATEBLASTDB|TAXDB|MAKEBLASTDB)$
 %%metro process: blast | :(BLAST_BLASTN|BLAST_TBLASTN|FILTER_BLASTEXTRACT|BLAST_BLASTDBCMD|SEQKIT_RMDUP)$
 %%metro process: td2 | :(RENAME_SEQS|TD2_LONGORFS|FILTER_CLEANORFS)$
 %%metro process: mafft_initial | :MAFFT_INITIAL$
 %%metro process: fasttree | :FASTTREE$
+%%metro process: prune | :PRUNE_GENETREE$
 %%metro process: treerecs | :TREERECS$
 %%metro process: select_og | :(FILTER_ORTHOGROUP|EXTRACT_ORTHOGROUP:SEQKIT_GREP)$
+%%metro process: reintegrate | :REINTEGRATE_SPECIES$
 %%metro process: isosel | :(SEQKIT_TRANSLATE|ISOSEL_BUILDMAP|ISOSEL|ISOSEL_IDS|SEQKIT_GREP_ISOSEL)$
 %%metro process: mafft_final | :MAFFT_FINAL$
 %%metro process: macse | :MACSE_REFINEALIGNMENT$
@@ -52,13 +55,18 @@ graph LR
 
     subgraph orthogroup [Orthogroup and isoform selection]
         species_tree_in[ ]
+        prune[Prune species\nnot in species tree]
         treerecs[Treerecs\nreconciliation]
         select_og[Select\northogroup]
+        reintegrate[Add back\nmissing species]
         isosel[IsoSel\nbest isoform]
 
-        species_tree_in -->|main| treerecs
+        species_tree_in -->|main| prune
+        prune -->|main| treerecs
         treerecs -->|main| select_og
-        select_og -->|main| isosel
+        select_og -->|main| reintegrate
+        reintegrate -->|main| isosel
+        select_og -->|skip_missing| isosel
     end
 
     subgraph final [Final alignment and phylogeny]
@@ -83,9 +91,9 @@ graph LR
         multiqc -->|main| final_out
     end
 
-    fasttree -->|main| treerecs
+    fasttree -->|main| prune
     isosel -->|main| mafft_final
-    select_og -->|skip_isosel| mafft_final
+    reintegrate -->|skip_isosel| mafft_final
     iqtree -->|main| seqkit_stats
 
-%%metro edits: v1.H4sIAAAAAAAA_4WQ7YqEIBSG7-X8Fqns01tZQqxOu0GTg0ozS3Tvq2xJxUB_9OVRH19dYOrFA61WYkZtBjUBB0YZjYAAdoM1wL8WUE-HH2pGYay0fheBPXEwiJ0Rg4cN9kqjO1NGNCJx5MaagOwt6gCLkmb1Su6szSiN7ZpP3iQrTl7G8kDvxeaJ7YBGWI14sVdV_KF2nKRFwME_ygZHYYYOT3Zv1diagxZk47pAELqFUb3g0hTbvemWOGh8Km2PBZMqp3lCWMVODdPUf8s_PWtH_Mapc4otcAgkSOPMHc6Ty6M9ZCw7GvvBilZOs_Sv2wKHQHbhAm_gvhD8bvMLeFzElY8_wMu0pNEarrrbnvt_X9d6_QP3yNRcrQIAAA
+%%metro edits: v1.H4sIAAAAAAAA_4WR3W6EIBCF32WujRHxl1dpDEEdWxNXDFC3jfHdC1GpbjbxBk4OzMecYYGx4w80SvIZle7lCAxoSMMIAsC2NxrYxwJysvZDzsi1EcbdCuBQDDRiq3nvzBo7qdDWFFEYBSSyaxWA6Awqb-ZFmFZrcEetB6FNW7_jxml-4VKaefcerCdsetTcKMQXelmSN22TOMm97fmDqHHgum_xQp_U94gnJojaNgKeZg8G-YQ7jGtOYaPPpK3yn7SRXwJjcwTeFQOFk1TmnDMuszCLA1rSS9AkcdPd3Ct2wE8cW4vYBQPveChJbXEWv8zOmZSmZ2LXG96IcRYu3S4YeOcALvADzDUEv_v-BEZyUjr5BaxIijBa_VN31zP3fetarX8q7TKT9AIAAA

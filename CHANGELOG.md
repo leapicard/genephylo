@@ -45,6 +45,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 - [#45](https://github.com/nf-core/genephylo/pull/45) - The BLAST database and taxonomy files are no longer copied to the results folder by default, as a downloaded NCBI database can be several hundred GB: `--save_blastdb` saves them in `blast/BLASTDB/` and `blast/taxdb/` (@leapicard)
 - [#46](https://github.com/nf-core/genephylo/pull/46) - `workflows/genephylo.nf` indented with 4 spaces instead of tabs, like the rest of the pipeline (@leapicard)
 - [#47](https://github.com/nf-core/genephylo/pull/47) - IsoSel outputs published in `isoforms/` instead of `isosel/` (@leapicard)
+- [#53](https://github.com/nf-core/genephylo/pull/53) - FastTree builds the initial gene tree with the GTR model (`-gtr`) instead of its default Jukes-Cantor; `--blast_hits` defaults to 1000 instead of 100, so that distant species are not crowded out by the isoforms of close ones in large databases; the metro map shows the pruning of the species missing from the species tree and their addition back to the orthogroup (#52), with `--skip_missing_species` (@leapicard)
 
 ### `Fixed`
 

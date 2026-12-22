@@ -134,7 +134,7 @@
                 },
                 "blast_hits": {
                     "type": "integer",
-                    "default": 100,
+                    "default": 1000,
                     "description": "Maximum number of hits kept for each seed sequence (`-max_target_seqs`).",
                     "minimum": 1
                 },

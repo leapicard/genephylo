@@ -49,7 +49,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
   - `<gene>_orfs/longorfs/`: open reading frames found by [TD2](https://github.com/Markusjsommer/TD2) `LongOrfs` (`longest_orfs.cds`, `.pep` and `.gff3`).
   - `<gene>_clean.fasta`: the longest ORF of each sequence, with cleaned sequence names.
   - `<gene>_mafft.fas`: initial alignment of the coding sequences ([MAFFT](https://mafft.cbrc.jp/alignment/software/)).
-  - `<gene>_fasttree.nwk`, `<gene>_fasttree_tree.log`: initial gene tree ([FastTree](http://www.microbesonline.org/fasttree/)) and its log.
+  - `<gene>_fasttree.nwk`, `<gene>_fasttree_tree.log`: initial gene tree ([FastTree](http://www.microbesonline.org/fasttree/), GTR model) and its log.
 
 </details>
 

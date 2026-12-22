@@ -1,0 +1,60 @@
+nextflow_pipeline {
+
+    name "Test pipeline with a gene that cannot go through it and an id that matches no gene name"
+    script "../main.nf"
+    tag "pipeline"
+    tag "skipped_genes"
+
+    test("-profile test with a seed with no hit and an id matching no hit") {
+
+        when {
+            // NOHIT has a random sequence with no BLAST hit: skipped. WRONG has the TSTG1 seed under an id that matches
+            // no gene name of the hits: it goes through like TSTG1. Written to launchDir, outside the results checked below
+            def testdata = 'https://raw.githubusercontent.com/nf-core/test-datasets/genephylo/testdata/blastquery'
+            def nohit = new File("${launchDir}/NOHIT_nt.fasta")
+            nohit.parentFile.mkdirs()
+            def random = new Random(3)
+            nohit.text = ">NOHIT random sequence\n" + (1..900).collect { 'ACGT'[random.nextInt(4)] }.join('').replaceAll(/(.{70})/, '$1\n') + "\n"
+            def samplesheet = new File("${launchDir}/samplesheet_skipped_genes.csv")
+            samplesheet.text = [
+                "id,fastafile",
+                "TSTG1,${testdata}/TSTG1_nt.fasta",
+                "WRONG,${testdata}/TSTG1_nt.fasta",
+                "NOHIT,${nohit}"
+            ].join('\n') + '\n'
+            params {
+                outdir = "$outputDir"
+                input  = samplesheet.toString()
+            }
+        }
+
+        then {
+            // stable_path: All files + folders in ${params.outdir}/ with a stable path (including file name)
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            // stable_content: All files in ${params.outdir}/ with stable content
+            def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
+            def skipped = new File("${params.outdir}/pipeline_info/skipped_genes.tsv").readLines()
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_genephylo_software_mqc_versions.yml"),
+                    // All stable path name, with a relative path
+                    stable_path,
+                    // All files with stable contents
+                    stable_content
+                ).match() },
+                // NOHIT is skipped before the gene tree, with its reason
+                { assert skipped == [
+                    "gene\tstep\treason",
+                    "NOHIT\tsequence retrieval\tfewer than 3 sequences of species in the species tree after the BLAST search and ORF selection (0)"
+                ] },
+                { assert !new File("${params.outdir}/initial/NOHIT_fasttree.nwk").exists() },
+                // WRONG gets the TSTG1 orthogroup, through the gene name of its best BLAST hit
+                { assert new File("${params.outdir}/final/WRONG.treefile").exists() },
+                { assert new File("${params.outdir}/orthogroups/WRONG_orthogroup_ids.txt").readLines().sort() ==
+                    new File("${params.outdir}/orthogroups/TSTG1_orthogroup_ids.txt").readLines().sort() }
+            )
+        }
+    }
+}

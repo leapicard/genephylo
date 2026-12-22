@@ -154,6 +154,8 @@ workflow PIPELINE_COMPLETION {
 
         completionSummary(monochrome_logs)
 
+        skippedGenesSummary(outdir)
+
     }
 
     workflow.onError {
@@ -166,6 +168,52 @@ workflow PIPELINE_COMPLETION {
     FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
+//
+// Gene checks: a gene goes on with at least 3 sequences, as IsoSel and IQ-TREE fail with fewer.
+// Stub runs write empty files: every gene goes on
+//
+def fastaNames(fasta) {
+    return fasta.readLines()
+        .findAll { line -> line.startsWith('>') }
+        .collect { line -> line.substring(1).trim().split(/\s+/)[0] }
+}
+
+// leaf names of a Newick tree: they follow '(' or ','; [comments] and quotes are dropped
+def newickLeaves(tree) {
+    def text = tree.text.replaceAll(/\[[^\]]*\]/, '').replace("'", '')
+    return text.findAll(/[(,]\s*([^(),:;\s]+)/) { _match, name -> name } as Set
+}
+
+// reason to skip a gene before the gene tree, or null: the species missing from the species tree are left out of the
+// reconciliation, so only the sequences (SPECIES|GENE|ACCESSION) of the species of the tree are counted
+def cdsSkipReason(fasta, species) {
+    if (workflow.stubRun) {
+        return null
+    }
+    def n = fastaNames(fasta).count { name -> name.split(/\|/, -1)[0] in species }
+    return n < 3 ? "fewer than 3 sequences of species in the species tree after the BLAST search and ORF selection (${n})" : null
+}
+
+// reason to skip a gene with fewer than 3 sequences after a step, or null
+def countSkipReason(fasta, step) {
+    if (workflow.stubRun) {
+        return null
+    }
+    def n = fastaNames(fasta).size()
+    return n < 3 ? "fewer than 3 sequences ${step} (${n})" : null
+}
+
+// list the genes skipped by GENEPHYLO at the end of a successful run, as their warnings scroll away during a long run
+def skippedGenesSummary(outdir) {
+    def skipped_genes = file("${outdir}/pipeline_info/skipped_genes.tsv")
+    if (workflow.success && skipped_genes.exists()) {
+        def skipped = skipped_genes.readLines().drop(1).findAll { line -> line }
+        if (skipped) {
+            log.warn("${skipped.size()} gene(s) skipped (${skipped_genes}):\n" + skipped.collect { line -> "  " + line.split('\t').join(', ') }.join('\n'))
+        }
+    }
+}
+
 //
 // Check and validate pipeline parameters
 //

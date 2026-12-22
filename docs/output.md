@@ -62,6 +62,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
   - `<gene>_pruned.nwk`: the initial gene tree without the sequences of species missing from the species tree, as given to Treerecs.
   - `<gene>_pruned.log`: sequences removed from the gene tree, as their species is not in the species tree.
   - `<gene>.recphylo.xml`: the initial gene tree reconciled with the species tree ([Treerecs](https://project.inria.fr/treerecs/)), in recPhyloXML format, with duplication and loss events.
+  - `<gene>.nhx`: the same reconciled gene tree in NHX format, each node flagged as a duplication (`D=Y`) or not (`D=N`); the orthogroup is selected from it. Treerecs writes a `> family ...` header line before the tree, which most Newick readers do not accept.
   - `<gene>_orthogroup_ids.txt`: names of the sequences in the seed gene's orthogroup.
   - `<gene>_orthogroup.log`: how the orthogroup was selected in the reconciled tree.
   - `<gene>_reintegrated_ids.txt`: names of the sequences in the orthogroup, with the sequences of missing species added back (unless `--skip_missing_species`).

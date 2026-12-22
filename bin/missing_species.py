@@ -22,170 +22,22 @@ species codes.
                sequences is not added, as it may be a paralog as well as an
                ortholog from an outgroup species.
 
-Only the Python standard library is used.
+Trees are read and written with the newick library.
 """
 
 import argparse
 import sys
 from pathlib import Path
 
-
-class Node:
-    def __init__(self, name="", length=None):
-        self.name = name        # leaf name, or support label of an internal node
-        self.length = length    # branch length to the parent, as written in the file
-        self.children = []
-        self.parent = None
-
-    def is_leaf(self):
-        return not self.children
-
-    def add(self, child):
-        child.parent = self
-        self.children.append(child)
-
-    def leaves(self):
-        if self.is_leaf():
-            return [self]
-        return [leaf for child in self.children for leaf in child.leaves()]
+import newick
 
 
-def parse_newick(text):
-    """Parse a Newick tree: names may be quoted, [comments] are skipped."""
-    text = text.strip()
-    pos = 0
-
-    def skip():
-        nonlocal pos
-        while pos < len(text):
-            if text[pos].isspace():
-                pos += 1
-            elif text[pos] == "[":
-                end = text.find("]", pos)
-                if end < 0:
-                    raise ValueError("unclosed comment in Newick tree")
-                pos = end + 1
-            else:
-                break
-
-    def label():
-        nonlocal pos
-        skip()
-        if pos < len(text) and text[pos] == "'":
-            end = pos + 1
-            out = []
-            while True:
-                if end >= len(text):
-                    raise ValueError("unclosed quote in Newick tree")
-                if text[end] == "'":
-                    if end + 1 < len(text) and text[end + 1] == "'":
-                        out.append("'")
-                        end += 2
-                        continue
-                    break
-                out.append(text[end])
-                end += 1
-            pos = end + 1
-            return "".join(out)
-        start = pos
-        while pos < len(text) and text[pos] not in "(),:;[" and not text[pos].isspace():
-            pos += 1
-        return text[start:pos]
-
-    def subtree():
-        nonlocal pos
-        skip()
-        node = Node()
-        if pos < len(text) and text[pos] == "(":
-            pos += 1
-            while True:
-                node.add(subtree())
-                skip()
-                if pos < len(text) and text[pos] == ",":
-                    pos += 1
-                    continue
-                if pos < len(text) and text[pos] == ")":
-                    pos += 1
-                    break
-                raise ValueError(f"unexpected character at position {pos} of the Newick tree")
-        node.name = label()
-        skip()
-        if pos < len(text) and text[pos] == ":":
-            pos += 1
-            skip()
-            start = pos
-            while pos < len(text) and text[pos] not in "(),;[" and not text[pos].isspace():
-                pos += 1
-            node.length = text[start:pos]
-        return node
-
-    root = subtree()
-    skip()
-    if pos < len(text) and text[pos] == ";":
-        pos += 1
-    skip()
-    if pos != len(text):
-        raise ValueError(f"unexpected text after the end of the Newick tree, at position {pos}")
-    return root
+def read_tree(path):
+    return newick.read(path)[0]
 
 
-def quote(name):
-    if name and any(c in name for c in " ()[]',:;\t"):
-        return "'" + name.replace("'", "''") + "'"
-    return name
-
-
-def to_newick(node):
-    out = ""
-    if node.children:
-        out = "(" + ",".join(to_newick(child) for child in node.children) + ")"
-    out += quote(node.name)
-    if node.length is not None and node.parent is not None:
-        out += ":" + node.length
-    return out
-
-
-def add_lengths(a, b):
-    if a is None or b is None:
-        return a if b is None else b
-    try:
-        return f"{float(a) + float(b):.9g}"
-    except ValueError:
-        return b
-
-
-def remove_leaf(leaf):
-    """Remove a leaf, then any node left with no child or a single child. Returns the new root."""
-    node = leaf
-    parent = node.parent
-    while parent is not None:
-        parent.children.remove(node)
-        node.parent = None
-        if parent.children:
-            break
-        node, parent = parent, parent.parent  # parent left without children: remove it too
-    if parent is None:
-        return None  # every leaf removed
-    if len(parent.children) == 1:
-        child = parent.children[0]
-        grandparent = parent.parent
-        if grandparent is None:
-            child.parent = None  # the root kept a single child: the child becomes the root
-            child.length = None
-        else:
-            # the child takes the parent's place: the two branches become one, with the child's support
-            index = grandparent.children.index(parent)
-            grandparent.children[index] = child
-            child.parent = grandparent
-            child.length = add_lengths(parent.length, child.length)
-    root = parent
-    while root.parent is not None:
-        root = root.parent
-    if len(root.children) == 1:
-        root = root.children[0]
-        root.parent = None
-        root.length = None
-    return root
+def leaf_names(tree):
+    return [leaf.unquoted_name for leaf in tree.get_leaves()]
 
 
 def species_of(name, sep):
@@ -193,30 +45,31 @@ def species_of(name, sep):
 
 
 def read_species(path):
-    tree = parse_newick(Path(path).read_text())
-    return {leaf.name for leaf in tree.leaves() if leaf.name}
+    return {name for name in leaf_names(read_tree(path)) if name}
 
 
 def prune(tree, absent):
-    root = tree
-    for leaf in [leaf for leaf in tree.leaves() if leaf.name in absent]:
-        root = remove_leaf(leaf)
-        if root is None:
-            return None
-    return root
+    """Remove the leaves in `absent`, then the nodes left with no child or a single child.
+
+    Branch lengths are summed and the support of the remaining branch is kept where a node is removed.
+    """
+    tree.prune([leaf for leaf in tree.get_leaves() if leaf.unquoted_name not in absent], inverse=True)
+    tree.remove_redundant_nodes(preserve_lengths=True)
+    tree.length = None
+    return tree
 
 
-def placement(tree_text, absent, seq):
+def placement(tree_path, absent, seq):
     """Leaf names of the groups around the branch of `seq`, in the tree of the present sequences and `seq`."""
-    root = prune(parse_newick(tree_text), absent - {seq})
-    leaf = next(leaf for leaf in root.leaves() if leaf.name == seq)
+    root = prune(read_tree(tree_path), absent - {seq})
+    leaf = next(leaf for leaf in root.get_leaves() if leaf.unquoted_name == seq)
     # unrooted view: neighbours of each node, then step over the nodes left with two neighbours
     def neighbours(node):
-        out = list(node.children)
-        if node.parent is not None:
-            out.append(node.parent)
+        out = list(node.descendants)
+        if node.ancestor is not None:
+            out.append(node.ancestor)
         return out
-    previous, node = leaf, leaf.parent if leaf.parent is not None else leaf.children[0]
+    previous, node = leaf, leaf.ancestor if leaf.ancestor is not None else leaf.descendants[0]
     while len(neighbours(node)) == 2:
         nxt = next(n for n in neighbours(node) if n is not previous)
         previous, node = node, nxt
@@ -228,8 +81,8 @@ def placement(tree_text, absent, seq):
         while stack:
             current = stack.pop()
             seen.add(id(current))
-            if current.is_leaf():
-                names.append(current.name)
+            if current.is_leaf:
+                names.append(current.unquoted_name)
             stack.extend(n for n in neighbours(current) if id(n) not in seen)
         groups.append(names)
     return groups
@@ -237,10 +90,9 @@ def placement(tree_text, absent, seq):
 
 def cmd_prune(args):
     species = read_species(args.species_tree)
-    tree = parse_newick(Path(args.tree).read_text())
-    names = [leaf.name for leaf in tree.leaves()]
+    tree = read_tree(args.tree)
+    names = leaf_names(tree)
     absent = {name for name in names if species_of(name, args.sep) not in species}
-    root = prune(tree, absent)
     with open(args.log, "w") as log:
         print(f"input: {args.tree}", file=log)
         print(f"species tree: {args.species_tree}", file=log)
@@ -252,17 +104,16 @@ def cmd_prune(args):
         for name in names:
             if name in absent:
                 print(f"removed: {name}", file=log)
-        if root is None or len(root.leaves()) < 2:
+        if len(names) - len(absent) < 2:
             message = "fewer than 2 sequences are left once the species not in the species tree are removed"
             print(f"ERROR: {message}", file=log)
             sys.exit(f"ERROR: {message}")
-    Path(args.output).write_text(to_newick(root) + ";\n")
+    newick.write(prune(tree, absent), args.output)
 
 
 def cmd_reintegrate(args):
     species = read_species(args.species_tree)
-    tree_text = Path(args.tree).read_text()
-    names = [leaf.name for leaf in parse_newick(tree_text).leaves()]
+    names = leaf_names(read_tree(args.tree))
     absent = {name for name in names if species_of(name, args.sep) not in species}
     orthogroup = [line.strip() for line in Path(args.ids).read_text().splitlines() if line.strip()]
     in_orthogroup = set(orthogroup)
@@ -273,7 +124,7 @@ def cmd_reintegrate(args):
         if len(present) < 2:
             log_lines.append(f"not added: {seq} (fewer than 2 sequences of species in the species tree)")
             continue
-        groups = placement(tree_text, absent, seq)
+        groups = placement(args.tree, absent, seq)
         with_orthogroup = [g for g in groups if any(n in in_orthogroup for n in g)]
         with_others = [g for g in groups if any(n not in in_orthogroup for n in g)]
         others = sorted({n for g in with_others for n in g if n not in in_orthogroup})

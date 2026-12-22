@@ -21,7 +21,8 @@
                     "gawk": "5.3.1"
                 },
                 "FILTER_ORTHOGROUP": {
-                    "python": "3.10.4"
+                    "newick": "1.11.0",
+                    "python": "3.14.11"
                 },
                 "IQTREE": {
                     "iqtree": "3.1.4"
@@ -47,10 +48,12 @@
                     "pigz": 2.8
                 },
                 "PRUNE_GENETREE": {
-                    "python": "3.10.4"
+                    "newick": "1.11.0",
+                    "python": "3.14.11"
                 },
                 "REINTEGRATE_SPECIES": {
-                    "python": "3.10.4"
+                    "newick": "1.11.0",
+                    "python": "3.14.11"
                 },
                 "RENAME_SEQS": {
                     "python": "3.10.4"
@@ -176,6 +179,7 @@
                 "multiqc/multiqc_plots/svg/seqkit-stats-table.svg",
                 "multiqc/multiqc_report.html",
                 "orthogroups",
+                "orthogroups/TSTG1.nhx",
                 "orthogroups/TSTG1.recphylo.xml",
                 "orthogroups/TSTG1_orthogroup.fa",
                 "orthogroups/TSTG1_orthogroup.log",
@@ -184,6 +188,7 @@
                 "orthogroups/TSTG1_pruned.nwk",
                 "orthogroups/TSTG1_reintegrated.log",
                 "orthogroups/TSTG1_reintegrated_ids.txt",
+                "orthogroups/TSTG2.nhx",
                 "orthogroups/TSTG2.recphylo.xml",
                 "orthogroups/TSTG2_orthogroup.fa",
                 "orthogroups/TSTG2_orthogroup.log",
@@ -252,27 +257,29 @@
                 "multiqc_seqkit_stats.txt:md5,c475813595360d10f6cca0a83fa2a178",
                 "seqkit-stats-seqcounts-plot.txt:md5,accb474b07c302309c45b82935d04067",
                 "seqkit-stats-table.txt:md5,1b7d07d5ba1f0ac6a4c10f30ec1aa71b",
-                "TSTG1.recphylo.xml:md5,0ed226aaf8ec44f1c9eb6a4f642552ce",
+                "TSTG1.nhx:md5,12dcb26583fc0d9d0686defdee6f6f13",
+                "TSTG1.recphylo.xml:md5,9a2ff2c1ffddad7540bd897401535cb9",
                 "TSTG1_orthogroup.fa:md5,b31e0c70908174b0e6bce1e8c03cc21a",
-                "TSTG1_orthogroup.log:md5,fdc82f6ff51bfc5c0052403f7f844d1f",
+                "TSTG1_orthogroup.log:md5,7509d53af079fe8d9947f91277155108",
                 "TSTG1_orthogroup_ids.txt:md5,f54361d2f35ce76120b95b4a9877fca3",
                 "TSTG1_pruned.log:md5,6d2fe6e096965942bab1587c7516e1bd",
-                "TSTG1_pruned.nwk:md5,71a4b3be444c194c0d3cd1278518b11c",
+                "TSTG1_pruned.nwk:md5,0cde12d37cd5818088db08599a111593",
                 "TSTG1_reintegrated.log:md5,507cabac6b1eea7fb1a325f48dc297d8",
                 "TSTG1_reintegrated_ids.txt:md5,4e42ce969a7e396ee593024619621941",
-                "TSTG2.recphylo.xml:md5,c73ad295f98e5227165b3a34cee363ad",
+                "TSTG2.nhx:md5,9f7b4bed908fa09a2cfd631f43ec0423",
+                "TSTG2.recphylo.xml:md5,a74adf6c7eb51be5f55705e2e6970d7a",
                 "TSTG2_orthogroup.fa:md5,85ac1cdd161ebbe548590e39886cef97",
-                "TSTG2_orthogroup.log:md5,6b14211ce9582592027f103a35e416ff",
+                "TSTG2_orthogroup.log:md5,5a5fe7021ad0b3b1d6129d927da98219",
                 "TSTG2_orthogroup_ids.txt:md5,72577b8fb203e894e2f4392635a64279",
                 "TSTG2_pruned.log:md5,4e87a3334b10bc073d8bc8f3373e7f27",
-                "TSTG2_pruned.nwk:md5,ede143b1f6038127355d5fe6612da914",
+                "TSTG2_pruned.nwk:md5,21493cb5c7c9ed8571f88750b5db2a38",
                 "TSTG2_reintegrated.log:md5,4f2bd7a232aa7eb2fcc96e04ae3a1a72",
                 "TSTG2_reintegrated_ids.txt:md5,72577b8fb203e894e2f4392635a64279",
                 "TSTG1_seqkit_stats.tsv:md5,abf6a7c191df0692a4787c03cfc164ea",
                 "TSTG2_seqkit_stats.tsv:md5,236fccdbd53152af37666590500bca24"
             ]
         ],
-        "timestamp": "2026-12-22T06:37:13.795014891",
+        "timestamp": "2026-12-23T02:16:12.243685282",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"

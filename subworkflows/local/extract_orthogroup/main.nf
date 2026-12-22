@@ -18,11 +18,12 @@ workflow EXTRACT_ORTHOGROUP {
     // Treerecs stops on a sequence whose species is not in the species tree: remove these sequences from the gene tree
     def ch_pruned = PRUNE_GENETREE ( ch_tree.map { meta, tree -> tuple(meta, tree, val_species_tree) } ).tree
 
-    // reconcile the gene tree with the species tree to place duplications and find the orthogroups
-    def ch_rectree = TREERECS ( ch_pruned.map { meta, tree -> tuple(meta, tree, val_species_tree) } ).rectree
+    // reconcile the gene tree with the species tree to place duplications and find the orthogroups;
+    // the NHX output ("-O nhx" in ext.args) flags the duplication nodes
+    def ch_nhx = TREERECS ( ch_pruned.map { meta, tree -> tuple(meta, tree, val_species_tree) } ).nhx
 
     // ids of the sequences in the orthogroup of the gene of interest
-    def ch_orthogroup_ids = FILTER_ORTHOGROUP ( ch_rectree ).ids
+    def ch_orthogroup_ids = FILTER_ORTHOGROUP ( ch_nhx ).ids
 
     // add back the sequences of the missing species that the full gene tree places within the orthogroup;
     // typed channels can only join records

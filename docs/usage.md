@@ -61,7 +61,7 @@ Each BLAST hit is renamed `SPECIES|GENE|ACCESSION`, where `SPECIES` is a code bu
   9615	Canis lupus familiaris
   ```
 
-A taxid without a scientific name keeps its taxid as species code, and its sequences will then not match the species tree.
+A taxid without a scientific name keeps its taxid as species code, and its sequences will then not match the species tree (see [Species missing from the species tree](#species-missing-from-the-species-tree)).
 
 ## Species tree
 
@@ -75,6 +75,12 @@ A taxid without a scientific name keeps its taxid as species code, and its seque
 | other                                  | first 6 letters of the name, without spaces |                                       |
 
 Two different names that give the same code get a numeric suffix (`HOMSAP1`). The codes given in a run are listed in `initial/<gene>_speciescodes.txt`; check them against the leaves of the species tree.
+
+### Species missing from the species tree
+
+Treerecs cannot reconcile a sequence whose species is not in the species tree. These sequences are always removed from the gene tree before Treerecs (`orthogroups/<gene>_pruned.log` lists them), and by default added back to the orthogroup afterwards if the full gene tree places them within it. Each one is placed in the tree of the other species' sequences: it is added back when, wherever this tree is rooted outside the orthogroup, its closest group of sequences is made of orthogroup sequences only. A sequence next to a paralog is left out, as is one on the branch between the orthogroup and the other sequences: it may be a paralog as well as an ortholog from an outgroup species. `orthogroups/<gene>_reintegrated.log` gives the decision for each sequence. The sequences added back then go through isoform selection with the others.
+
+With `--skip_missing_species`, these sequences are left out of the orthogroup. To place every species with the reconciliation, add the missing species to the species tree.
 
 ## Coding sequences
 

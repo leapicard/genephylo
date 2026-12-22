@@ -1,0 +1,47 @@
+nextflow_pipeline {
+
+    name "Test pipeline with a species missing from the species tree"
+    script "../main.nf"
+    tag "pipeline"
+    tag "missing_species"
+
+    test("-profile test --species_tree without FELCAT") {
+
+        when {
+            // the test species tree without the cat (FELCAT), whose sequences must not make Treerecs fail;
+            // written to launchDir, outside the results checked below
+            def sptree_no_felcat = new File("${launchDir}/mammals_sptree_codes_no_felcat.nwk")
+            sptree_no_felcat.parentFile.mkdirs()
+            sptree_no_felcat.text = new URI('https://raw.githubusercontent.com/nf-core/test-datasets/genephylo/testdata/speciestree/mammals_sptree_codes.nwk')
+                .toURL().text.replace('(CANLUF,FELCAT)', 'CANLUF')
+            params {
+                outdir       = "$outputDir"
+                species_tree = sptree_no_felcat.toString()
+            }
+        }
+
+        then {
+            // stable_path: All files + folders in ${params.outdir}/ with a stable path (including file name)
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            // stable_content: All files in ${params.outdir}/ with stable content
+            def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
+            def orthogroup_fasta = new File("${params.outdir}/orthogroups/TSTG1_orthogroup.fa").text
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_genephylo_software_mqc_versions.yml"),
+                    // All stable path name, with a relative path
+                    stable_path,
+                    // All files with stable contents
+                    stable_content
+                ).match() },
+                // the cat's sequences are left out of the reconciliation
+                { assert !new File("${params.outdir}/orthogroups/TSTG1_pruned.nwk").text.contains('FELCAT') },
+                // the cat's TSTG1 sits within the TSTG1 orthogroup: added back; its TSTG3 sits next to a paralog: left out
+                { assert orthogroup_fasta.contains('>FELCAT|TSTG1|XM_062653400.1') },
+                { assert !orthogroup_fasta.contains('FELCAT|TSTG3') }
+            )
+        }
+    }
+}

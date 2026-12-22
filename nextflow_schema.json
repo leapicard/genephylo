@@ -193,6 +193,12 @@
                     "help_text": "FastTree gives each branch a local support between 0 and 1. Treerecs then resolves the contracted branches with the fewest duplications and losses, so that poorly supported branches do not add duplications that split the orthogroup. By default, no branch is contracted.",
                     "fa_icon": "fas fa-compress-alt"
                 },
+                "skip_missing_species": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-forward",
+                    "description": "Do not add back to the orthogroup the sequences of species that are not in the species tree.",
+                    "help_text": "Sequences of species missing from `--species_tree` are always removed from the gene tree before Treerecs, which cannot reconcile them. By default, those that the full gene tree places within the orthogroup are then added back, so that they reach the final alignment and tree. With this option, they are left out."
+                },
                 "skip_isoform_selection": {
                     "type": "boolean",
                     "description": "Skip the isoform selection with IsoSel: every sequence of the orthogroup goes into the final alignment and tree.",

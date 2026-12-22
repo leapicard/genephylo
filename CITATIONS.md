@@ -52,6 +52,10 @@
 
   > Ewels P, Magnusson M, Lundin S, Käller M. MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics. 2016 Oct 1;32(19):3047-8. doi: 10.1093/bioinformatics/btw354. Epub 2016 Jun 16. PubMed PMID: 27312411; PubMed Central PMCID: PMC5039924.
 
+- [python-newick](https://github.com/dlce-eva/python-newick)
+
+  > Forkel R, List JM, Greenhill SJ, Maurits L, et al. python-newick: read and write Newick files. Zenodo. doi: 10.5281/zenodo.1215488.
+
 - [SeqKit](https://pubmed.ncbi.nlm.nih.gov/27706213/)
 
   > Shen W, Le S, Li Y, Hu F. SeqKit: A Cross-Platform and Ultrafast Toolkit for FASTA/Q File Manipulation. PLoS One. 2016 Oct 5;11(10):e0163962. doi: 10.1371/journal.pone.0163962. PubMed PMID: 27706213; PubMed Central PMCID: PMC5051824.

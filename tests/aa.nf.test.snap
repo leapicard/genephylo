@@ -21,7 +21,8 @@
                     "gawk": "5.3.1"
                 },
                 "FILTER_ORTHOGROUP": {
-                    "python": "3.10.4"
+                    "newick": "1.11.0",
+                    "python": "3.14.11"
                 },
                 "IQTREE": {
                     "iqtree": "3.1.4"
@@ -45,6 +46,14 @@
                 "MAFFT_INITIAL": {
                     "mafft": 7.52,
                     "pigz": 2.8
+                },
+                "PRUNE_GENETREE": {
+                    "newick": "1.11.0",
+                    "python": "3.14.11"
+                },
+                "REINTEGRATE_SPECIES": {
+                    "newick": "1.11.0",
+                    "python": "3.14.11"
                 },
                 "RENAME_SEQS": {
                     "python": "3.10.4"
@@ -181,14 +190,24 @@
                 "multiqc/multiqc_plots/svg/seqkit-stats-table.svg",
                 "multiqc/multiqc_report.html",
                 "orthogroups",
+                "orthogroups/TSTG1.nhx",
                 "orthogroups/TSTG1.recphylo.xml",
                 "orthogroups/TSTG1_orthogroup.fa",
                 "orthogroups/TSTG1_orthogroup.log",
                 "orthogroups/TSTG1_orthogroup_ids.txt",
+                "orthogroups/TSTG1_pruned.log",
+                "orthogroups/TSTG1_pruned.nwk",
+                "orthogroups/TSTG1_reintegrated.log",
+                "orthogroups/TSTG1_reintegrated_ids.txt",
+                "orthogroups/TSTG2.nhx",
                 "orthogroups/TSTG2.recphylo.xml",
                 "orthogroups/TSTG2_orthogroup.fa",
                 "orthogroups/TSTG2_orthogroup.log",
                 "orthogroups/TSTG2_orthogroup_ids.txt",
+                "orthogroups/TSTG2_pruned.log",
+                "orthogroups/TSTG2_pruned.nwk",
+                "orthogroups/TSTG2_reintegrated.log",
+                "orthogroups/TSTG2_reintegrated_ids.txt",
                 "pipeline_info",
                 "pipeline_info/nf_core_genephylo_software_mqc_versions.yml",
                 "stats",
@@ -257,14 +276,24 @@
                 "multiqc_seqkit_stats.txt:md5,7a1488f4c3cba1f434e2592f52e76522",
                 "seqkit-stats-seqcounts-plot.txt:md5,a71f584f5dc8342c70be384894ec15f9",
                 "seqkit-stats-table.txt:md5,3e0ae2deeaf89f05d499d859a646f75d",
+                "TSTG1.nhx:md5,071c94257bd8f2795d85cc7cf25add05",
                 "TSTG1.recphylo.xml:md5,ba0fc4e8e289ddf20c80f0488e2e11fd",
                 "TSTG1_orthogroup.fa:md5,cb383a04a4b8265cc20c535f12e2d9b2",
-                "TSTG1_orthogroup.log:md5,ce47346762c05e5a587a8c54ae8558d0",
+                "TSTG1_orthogroup.log:md5,fdee9e471da04ea3b8fc17f363b21aca",
                 "TSTG1_orthogroup_ids.txt:md5,edc64e561959b53160c6b96860b9aee9",
+                "TSTG1_pruned.log:md5,1d7578296c47dd641882bd8c88bff556",
+                "TSTG1_pruned.nwk:md5,05482309c1bb653c306e94c881a2dada",
+                "TSTG1_reintegrated.log:md5,34dfed6cce9f2ba5a7cf2da729249f6b",
+                "TSTG1_reintegrated_ids.txt:md5,edc64e561959b53160c6b96860b9aee9",
+                "TSTG2.nhx:md5,4698c864e733a5495e9b384977732094",
                 "TSTG2.recphylo.xml:md5,d980704a2a74891077154d1c03026d9f",
                 "TSTG2_orthogroup.fa:md5,325b08871c3eff48398fac4902a5a851",
-                "TSTG2_orthogroup.log:md5,95c55792ce2f28df87a632a84580042e",
+                "TSTG2_orthogroup.log:md5,d56c8197c2a74d4c1919d205feb06e2c",
                 "TSTG2_orthogroup_ids.txt:md5,1dda3c4e719fad820d718c8a113d54c6",
+                "TSTG2_pruned.log:md5,35660943d3da520bb37f6c4bca83ecec",
+                "TSTG2_pruned.nwk:md5,773df2d355cee716181442e565c7fd06",
+                "TSTG2_reintegrated.log:md5,8f05bb59fbabe0b0f4288734dfc09a61",
+                "TSTG2_reintegrated_ids.txt:md5,1dda3c4e719fad820d718c8a113d54c6",
                 "TSTG1_seqkit_stats.tsv:md5,bc1e78cc580807e59385bc18c9355841",
                 "TSTG2_seqkit_stats.tsv:md5,66d8f7bcb3bc7a7e069c3a2181a5a8cf"
             ],
@@ -285,7 +314,7 @@
                 }
             }
         ],
-        "timestamp": "2026-12-22T04:45:42.799206982",
+        "timestamp": "2026-12-23T02:10:32.128758756",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
 Select the sequences belonging to a gene of interest from a Treerecs
-reconciled gene tree (recPhyloXML).
+reconciled gene tree (NHX, from "-O nhx").
 
-The gene tree is walked from the root:
+Each node of the NHX tree carries a duplication flag (D=Y or D=N). The gene tree
+is walked from the root:
   - leaf         -> kept
   - speciation   -> all children kept (different species lineages)
   - duplication  -> the child holding the most seed sequences (leaves whose gene
@@ -21,110 +22,50 @@ selection (counts and warnings useful for curation) is written to
 
 import argparse
 import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
-LOSS_EVENTS = {"loss"}
-SPECIATION_EVENTS = {"speciation", "speciationLoss", "speciationOut", "speciationOutLoss"}
-DUPLICATION_EVENTS = {"duplication"}
+import newick
 
 
-def strip_ns(tag):
-    return tag.rsplit("}", 1)[-1]
+def is_duplication(node):
+    return node.properties.get("D") == "Y"
 
 
-def strip_namespaces(root):
-    for el in root.iter():
-        el.tag = strip_ns(el.tag)
-    return root
-
-
-class Node:
-    def __init__(self, event, gene_name=None, children=None):
-        self.event = event          # type of the node's own event (last event in eventsRec)
-        self.gene_name = gene_name  # sequence name if leaf
-        self.children = children or []
-        self.seeds = 0              # number of seed leaves in the subtree
-        self.n_leaves = 0           # number of leaves in the subtree
-
-    def leaves(self):
-        if self.event == "leaf":
-            return [self.gene_name]
-        return [name for child in self.children for name in child.leaves()]
-
-
-def parse_clade(clade):
-    events = clade.find("eventsRec")
-    event_els = list(events) if events is not None else []
-    last = event_els[-1] if event_els else None
-    event = last.tag if last is not None else "unknown"
-
-    if event == "leaf":
-        gene_name = last.get("geneName") or (clade.findtext("name") or "").strip()
-        return Node("leaf", gene_name=gene_name)
-
-    children = [parse_clade(c) for c in clade.findall("clade")]
-    children = [c for c in children if c is not None]
-
-    if event in LOSS_EVENTS:
-        return None  # inferred gene loss, not a sequence
-    if not children:
-        return None  # nothing left below this node
-
-    return Node(event, children=children)
-
-
-def gene_field(gene_name, sep):
-    fields = gene_name.split(sep)
+def gene_field(name, sep):
+    fields = name.split(sep)
     return fields[1] if len(fields) >= 3 else None
 
 
-def count_seeds(node, gene, sep):
-    if node.event == "leaf":
-        field = gene_field(node.gene_name, sep)
-        node.seeds = int(field is not None and field.lower() == gene.lower())
-        node.n_leaves = 1
-    else:
-        node.seeds = sum(count_seeds(c, gene, sep) for c in node.children)
-        node.n_leaves = sum(c.n_leaves for c in node.children)
-    return node.seeds
-
-
-def select(node, threshold, warnings):
-    if node.event == "leaf":
-        return [node.gene_name]
-
-    if node.event in DUPLICATION_EVENTS and node.seeds > 0:
-        best = max(node.children, key=lambda c: c.seeds)
+def select(node, seeds, threshold, warnings):
+    """Names of the leaves kept below `node`; `seeds` gives the number of seeds below each node."""
+    if node.is_leaf:
+        return [node.unquoted_name]
+    children = node.descendants
+    if is_duplication(node) and seeds[id(node)] > 0:
+        best = max(children, key=lambda c: seeds[id(c)])
         kept = [best]
-        for child in node.children:
+        for child in children:
             if child is best:
                 continue
+            n_seeds, n_leaves = seeds[id(child)], len(child.get_leaves())
             # keep the other side only if it is mostly made of the gene of interest
-            if child.seeds / child.n_leaves > 1 - threshold:
+            if n_seeds / n_leaves > 1 - threshold:
                 kept.append(child)
-            elif child.seeds:
-                warnings.append(
-                    f"{child.seeds} seed(s) placed in a paralogous clade "
-                    f"({child.seeds}/{child.n_leaves} seeds), dropped"
-                )
-        return [n for c in kept for n in select(c, threshold, warnings)]
-
-    if node.event in DUPLICATION_EVENTS and node.seeds == 0:
+            elif n_seeds:
+                warnings.append(f"{n_seeds} seed(s) placed in a paralogous clade ({n_seeds}/{n_leaves} seeds), dropped")
+        children = kept
+    elif is_duplication(node):
         warnings.append(
             "duplication without any seed below it, keeping both sides: "
-            + ", ".join(node.leaves())
+            + ", ".join(leaf.unquoted_name for leaf in node.get_leaves())
         )
-    elif node.event not in SPECIATION_EVENTS | DUPLICATION_EVENTS:
-        warnings.append(f"unknown event '{node.event}', keeping all children")
-
-    return [n for c in node.children for n in select(c, threshold, warnings)]
+    return [name for child in children for name in select(child, seeds, threshold, warnings)]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("recphyloxml", type=Path, help="Treerecs output file (recPhyloXML)")
-    parser.add_argument("-g", "--gene", help="gene of interest (default: file name before the first '.', e.g. TSTG1.recphylo.xml -> TSTG1)")
+    parser.add_argument("nhx", type=Path, help="Treerecs output file (NHX)")
+    parser.add_argument("-g", "--gene", help="gene of interest (default: file name before the first '.', e.g. TSTG1.nhx -> TSTG1)")
     parser.add_argument("-s", "--sep", default="|", help="field separator in sequence names (default: '|')")
     parser.add_argument("-t", "--threshold", type=float, default=0.8,
                         help="at a duplication, the clade without the most seeds is dropped as paralogous "
@@ -136,7 +77,7 @@ def main():
                         help="log file for the selection summary (default: <gene>_orthogroup.log)")
     args = parser.parse_args()
 
-    gene = args.gene or args.recphyloxml.name.split(".")[0]
+    gene = args.gene or args.nhx.name.split(".")[0]
     log_path = args.log or Path(f"{gene}_orthogroup.log")
     output_path = args.output or Path(f"{gene}_orthogroup_ids.txt")
     log = open(log_path, "w")
@@ -146,35 +87,34 @@ def main():
         log.close()
         sys.exit(f"ERROR: {message}")
 
-    print(f"input: {args.recphyloxml}", file=log)
+    print(f"input: {args.nhx}", file=log)
     print(f"output: {output_path}", file=log)
     print(f"gene: {gene}", file=log)
     print(f"separator: {args.sep}", file=log)
     print(f"threshold: {args.threshold}", file=log)
 
-    root = strip_namespaces(ET.parse(args.recphyloxml).getroot())
-    gene_trees = root.findall("recGeneTree")
-    if not gene_trees:
-        fail(f"no <recGeneTree> found in {args.recphyloxml}")
-
-    selected, all_leaves, n_seeds, warnings = [], [], 0, []
-    for i, rec in enumerate(gene_trees, 1):
-        clade = rec.find("phylogeny/clade")
-        tree = parse_clade(clade) if clade is not None else None
-        if tree is None:
-            warnings.append(f"gene tree {i} is empty")
-            continue
-        all_leaves += tree.leaves()
-        n_seeds += count_seeds(tree, gene, args.sep)
-        if tree.seeds:
-            selected += select(tree, args.threshold, warnings)
-
-    if n_seeds == 0:
-        fail(f"no sequence named '{gene}' (field 2, case-insensitive) in {args.recphyloxml}")
-
     def is_seed(name):
         field = gene_field(name, args.sep)
         return field is not None and field.lower() == gene.lower()
+
+    # Treerecs writes a "> family ..." header line before each tree
+    text = "\n".join(line for line in args.nhx.read_text().splitlines() if not line.startswith(">"))
+    trees = newick.loads(text)
+    if not trees:
+        fail(f"no tree found in {args.nhx}")
+
+    selected, all_leaves, n_seeds, warnings = [], [], 0, []
+    for tree in trees:
+        seeds = {}
+        for node in tree.walk(mode="postorder"):
+            seeds[id(node)] = int(is_seed(node.unquoted_name)) if node.is_leaf else sum(seeds[id(c)] for c in node.descendants)
+        all_leaves += [leaf.unquoted_name for leaf in tree.get_leaves()]
+        n_seeds += seeds[id(tree)]
+        if seeds[id(tree)]:
+            selected += select(tree, seeds, args.threshold, warnings)
+
+    if n_seeds == 0:
+        fail(f"no sequence named '{gene}' (field 2, case-insensitive) in {args.nhx}")
 
     selected_set = set(selected)
     seeds_out = [n for n in all_leaves if is_seed(n) and n not in selected_set]

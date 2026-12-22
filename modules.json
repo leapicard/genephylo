@@ -97,7 +97,7 @@
                     },
                     "treerecs": {
                         "branch": "master",
-                        "git_sha": "621089bcf425dca9ed53f5df904ecdc2a158aa72",
+                        "git_sha": "55745d34ec34a7d54c5161bc3569eac7ad551279",
                         "installed_by": ["modules"]
                     }
                 }

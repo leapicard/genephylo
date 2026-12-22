@@ -1,5 +1,5 @@
 {
-    "-profile test --blast_type aa": {
+    "-profile test with protein seeds": {
         "content": [
             {
                 "BLAST_BLASTDBCMD": {
@@ -316,7 +316,7 @@
                 }
             }
         ],
-        "timestamp": "2026-12-23T04:09:17.775078745",
+        "timestamp": "2026-12-23T05:23:06.342493067",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"

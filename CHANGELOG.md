@@ -46,6 +46,7 @@ Initial release of nf-core/genephylo, created with the [nf-core](https://nf-co.r
 - [#46](https://github.com/nf-core/genephylo/pull/46) - `workflows/genephylo.nf` indented with 4 spaces instead of tabs, like the rest of the pipeline (@leapicard)
 - [#47](https://github.com/nf-core/genephylo/pull/47) - IsoSel outputs published in `isoforms/` instead of `isosel/` (@leapicard)
 - [#53](https://github.com/nf-core/genephylo/pull/53) - FastTree builds the initial gene tree with the GTR model (`-gtr`) instead of its default Jukes-Cantor; `--blast_hits` defaults to 1000 instead of 100, so that distant species are not crowded out by the isoforms of close ones in large databases; the metro map shows the pruning of the species missing from the species tree and their addition back to the orthogroup (#52), with `--skip_missing_species` (@leapicard)
+- [#56](https://github.com/nf-core/genephylo/pull/56) - The seed type is detected for each gene instead of being set with `--blast_type`, which is removed: a seed is nucleotide (searched with `blastn`) when at least 90% of its letters are A, C, G, T, U or N, else protein (searched with `tblastn`), so one run can mix both (@leapicard)
 
 ### `Fixed`
 

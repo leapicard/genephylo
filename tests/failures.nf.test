@@ -23,21 +23,6 @@ nextflow_pipeline {
         }
     }
 
-    test("-profile test --blast_type invalid - fails") {
-
-        when {
-            params {
-                outdir     = "$outputDir"
-                blast_type = 'invalid'
-            }
-        }
-
-        then {
-            assert workflow.failed
-            assert (workflow.stdout + workflow.stderr).join('\n').contains('--blast_type (invalid)')
-        }
-    }
-
     test("-profile test --input not a CSV - fails") {
 
         when {

@@ -74,7 +74,6 @@ workflow GENEPHYLO {
         ch_samplesheet.map { meta, fasta -> tuple(meta, file(fasta)) },
         ch_blastdb,
         PREPARE_BLASTDB.out.taxdb,
-        params.blast_type,
         (params.blast_taxids ?: "").toString(), // a single taxid on the command line is read as a number
         file("${projectDir}/assets/awk/blastextract.awk", checkIfExists: true)
     )

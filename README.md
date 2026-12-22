@@ -53,7 +53,7 @@ TSTG1,TSTG1_nt.fasta
 TSTG2,TSTG2_nt.fasta
 ```
 
-Each row represents one gene (not a sample). `id` is the gene name, used to name all output files. `fastafile` contains a single seed sequence for that gene: a nucleotide CDS with `--blast_type nt`, or a protein sequence with `--blast_type aa`.
+Each row represents one gene (not a sample). `id` is the gene name, used to name all output files. `fastafile` contains a single seed sequence for that gene: a nucleotide CDS or a protein sequence, detected for each gene.
 
 You also need a species tree in Newick format (`.nwk`) whose leaf names are species codes (first 3 letters of the genus + first 3 letters of the species, e.g. `HOMSAP` for _Homo sapiens_; for three-part names, 3 + 2 + 1 letters, e.g. `CANLUF` for _Canis lupus familiaris_).
 

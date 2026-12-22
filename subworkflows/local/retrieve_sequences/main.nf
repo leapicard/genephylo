@@ -9,18 +9,19 @@ include { SEQKIT_RMDUP                    } from '../../../modules/nf-core/seqki
 workflow RETRIEVE_SEQUENCES {
 
     take:
-    ch_fasta: Channel<Tuple>      // query sequences: [ meta, fasta ]
+    ch_fasta: Channel<Tuple>      // query sequences, with meta.seq_type 'nt' or 'aa': [ meta, fasta ]
     ch_blastdb: Value<Tuple>      // BLAST database folder: [ meta, db ]
     ch_taxdb: Value<List<Path>>   // [ folder holding taxdb.btd and taxdb.bti ], or [] when species names do not come from taxdb
-    val_blast_type: String                  // 'nt' (blastn) or 'aa' (tblastn)
     val_blast_taxids: String?               // comma-separated taxids to restrict the blastn search to (optional)
     val_extract_program: Path               // awk program printing the accession of each BLAST hit, one per line
 
     main:
-    // 1. nucleotide query: blastn; 2. protein query: tblastn
-    def ch_blast_out = val_blast_type == 'nt'
-        ? BLAST_BLASTN( ch_fasta, ch_blastdb, [], val_blast_taxids, [], ch_taxdb ).txt
-        : BLAST_TBLASTN( ch_fasta, ch_blastdb, ch_taxdb ).txt
+    // nucleotide queries: blastn; protein queries: tblastn
+    def ch_blastn_out = BLAST_BLASTN(
+        ch_fasta.filter { meta, _fasta -> meta.seq_type == 'nt' }, ch_blastdb, [], val_blast_taxids, [], ch_taxdb
+    ).txt
+    def ch_tblastn_out = BLAST_TBLASTN( ch_fasta.filter { meta, _fasta -> meta.seq_type == 'aa' }, ch_blastdb, ch_taxdb ).txt
+    def ch_blast_out = ch_blastn_out.mix( ch_tblastn_out )
 
     // get the accessions of the BLAST hits
     def ch_accessions = FILTER_BLASTEXTRACT (

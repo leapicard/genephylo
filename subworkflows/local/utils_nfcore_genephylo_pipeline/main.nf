@@ -109,6 +109,8 @@ workflow PIPELINE_INITIALISATION {
 
     channel
         .fromList(samplesheetToList(input, "${projectDir}/assets/schema_input.json"))
+        // nucleotide or protein seed, searched with blastn or tblastn
+        .map { meta, fasta -> [ meta + [ seq_type: seedType(file(fasta)) ], fasta ] }
         .set { ch_samplesheet }
 
     emit:
@@ -168,6 +170,22 @@ workflow PIPELINE_COMPLETION {
     FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
+//
+// Type of a seed sequence: 'nt' when at least 90% of its letters are A, C, G, T, U or N, else 'aa'
+//
+def seedType(fasta) {
+    def letters = fasta.readLines()
+        .findAll { line -> !line.startsWith('>') }
+        .join('')
+        .toUpperCase()
+        .replaceAll(/[^A-Z]/, '')
+    if (!letters) {
+        error("The seed file ${fasta} holds no sequence.")
+    }
+    def nucleotides = letters.replaceAll(/[^ACGTUN]/, '').length()
+    return nucleotides >= 0.9 * letters.length() ? 'nt' : 'aa'
+}
+
 //
 // Gene checks: a gene goes on with at least 3 sequences, as IsoSel and IQ-TREE fail with fewer.
 // Stub runs write empty files: every gene goes on

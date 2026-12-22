@@ -30,6 +30,7 @@ include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_genephylo_pipeline'
+include { newickLeaves; cdsSkipReason; countSkipReason } from '../subworkflows/local/utils_nfcore_genephylo_pipeline'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -93,7 +94,18 @@ workflow GENEPHYLO {
         file("${projectDir}/assets/awk/cleanorfs.awk", checkIfExists: true),
         params.min_orf_length
     )
-    ch_aln_in = PREPARE_CDS.out.fasta
+
+    // A gene that cannot go through the whole pipeline is skipped with a warning, so that it does not stop the run.
+    // Before the gene tree: at least 3 sequences of species in the species tree
+    def species_tree = file(params.species_tree, checkIfExists: true)
+    def species = newickLeaves(species_tree)
+    def ch_cds = PREPARE_CDS.out.fasta
+        .map { meta, fasta -> [ meta, fasta, cdsSkipReason(fasta, species) ] }
+        .branch { _meta, _fasta, reason ->
+            skipped: reason
+            kept: true
+        }
+    ch_aln_in = ch_cds.kept.map { meta, fasta, _reason -> [ meta, fasta ] }
 
     //
     // SUBWORKFLOW: align the CDS and build the initial gene tree
@@ -110,10 +122,19 @@ workflow GENEPHYLO {
     EXTRACT_ORTHOGROUP (
         ch_fasttree_out,
         ch_aln_in,
-        file(params.species_tree, checkIfExists: true),
+        ch_blast_out,
+        species_tree,
         params.skip_missing_species
     )
-    ch_orthogroup_out = EXTRACT_ORTHOGROUP.out.fasta
+
+    // at least 3 sequences in the orthogroup
+    def ch_orthogroup = EXTRACT_ORTHOGROUP.out.fasta
+        .map { meta, fasta -> [ meta, fasta, countSkipReason(fasta, 'in the orthogroup') ] }
+        .branch { _meta, _fasta, reason ->
+            skipped: reason
+            kept: true
+        }
+    ch_orthogroup_out = ch_orthogroup.kept.map { meta, fasta, _reason -> [ meta, fasta ] }
 
     //
     // SUBWORKFLOW: keep the best-aligned isoform of each species with IsoSel
@@ -121,12 +142,21 @@ workflow GENEPHYLO {
     //
 
     ch_isosel_out = ch_orthogroup_out
+    def ch_isosel_skipped = channel.empty()
     if (!params.skip_isoform_selection) {
         SELECT_ISOFORMS (
             ch_orthogroup_out,
             file("${projectDir}/assets/awk/isosel_buildmap.awk", checkIfExists: true)
         )
-        ch_isosel_out = SELECT_ISOFORMS.out.fasta
+        // at least 3 sequences once the best isoform of each species is kept
+        def ch_isosel = SELECT_ISOFORMS.out.fasta
+            .map { meta, fasta -> [ meta, fasta, countSkipReason(fasta, 'after isoform selection') ] }
+            .branch { _meta, _fasta, reason ->
+                skipped: reason
+                kept: true
+            }
+        ch_isosel_out = ch_isosel.kept.map { meta, fasta, _reason -> [ meta, fasta ] }
+        ch_isosel_skipped = ch_isosel.skipped.map { meta, _fasta, reason -> [ meta.id, 'isoform selection', reason ] }
     }
 
     //
@@ -137,15 +167,32 @@ workflow GENEPHYLO {
     ch_macse_out = INFER_PHYLOGENY.out.alignment
 
     //
+    // Skipped genes: a warning for each, and pipeline_info/skipped_genes.tsv (header only when none is skipped)
+    //
+    ch_cds.skipped.map { meta, _fasta, reason -> [ meta.id, 'sequence retrieval', reason ] }
+        .mix(
+            ch_orthogroup.skipped.map { meta, _fasta, reason -> [ meta.id, 'orthogroup selection', reason ] },
+            ch_isosel_skipped
+        )
+        .map { id, step, reason ->
+            log.warn("Gene ${id} skipped at ${step}: ${reason}")
+            "${id}\t${step}\t${reason}"
+        }
+        .toList()
+        .map { lines -> (["gene\tstep\treason"] + lines.sort()).join('\n') + '\n' }
+        .collectFile(name: 'skipped_genes.tsv', storeDir: "${params.outdir}/pipeline_info")
+
+    //
     // MODULE: number and length of the sequences kept at each step, one table per gene
     // (without isoform selection, its output is the orthogroup itself: count it once)
     //
+    // (skipped genes included, up to the step they reached)
     ch_seqkit_stats_in = ch_rmdup
         .mix(
             PREPARE_CDS.out.renamed,
-            ch_aln_in,
-            ch_orthogroup_out,
-            params.skip_isoform_selection ? channel.empty() : ch_isosel_out,
+            PREPARE_CDS.out.fasta,
+            EXTRACT_ORTHOGROUP.out.fasta,
+            params.skip_isoform_selection ? channel.empty() : SELECT_ISOFORMS.out.fasta,
             ch_macse_out
         )
         .groupTuple()

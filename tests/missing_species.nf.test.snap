@@ -199,6 +199,7 @@
                 "orthogroups/TSTG2_reintegrated_ids.txt",
                 "pipeline_info",
                 "pipeline_info/nf_core_genephylo_software_mqc_versions.yml",
+                "pipeline_info/skipped_genes.tsv",
                 "stats",
                 "stats/TSTG1_seqkit_stats.tsv",
                 "stats/TSTG2_seqkit_stats.tsv"
@@ -260,7 +261,7 @@
                 "TSTG1.nhx:md5,e073c4f87b6f1bc5e87c8dfee6d1dd89",
                 "TSTG1.recphylo.xml:md5,9a2ff2c1ffddad7540bd897401535cb9",
                 "TSTG1_orthogroup.fa:md5,b31e0c70908174b0e6bce1e8c03cc21a",
-                "TSTG1_orthogroup.log:md5,7509d53af079fe8d9947f91277155108",
+                "TSTG1_orthogroup.log:md5,25cae3182fc7b22ded846adbe594e6c6",
                 "TSTG1_orthogroup_ids.txt:md5,f54361d2f35ce76120b95b4a9877fca3",
                 "TSTG1_pruned.log:md5,6d2fe6e096965942bab1587c7516e1bd",
                 "TSTG1_pruned.nwk:md5,ff8786bd72ce955620338644b501e0e0",
@@ -269,17 +270,18 @@
                 "TSTG2.nhx:md5,c52a3acd890ffe8a6b2ddc96bf70773e",
                 "TSTG2.recphylo.xml:md5,a74adf6c7eb51be5f55705e2e6970d7a",
                 "TSTG2_orthogroup.fa:md5,85ac1cdd161ebbe548590e39886cef97",
-                "TSTG2_orthogroup.log:md5,5a5fe7021ad0b3b1d6129d927da98219",
+                "TSTG2_orthogroup.log:md5,83b5383c6a01ffeaea6511d8a59a4653",
                 "TSTG2_orthogroup_ids.txt:md5,72577b8fb203e894e2f4392635a64279",
                 "TSTG2_pruned.log:md5,4e87a3334b10bc073d8bc8f3373e7f27",
                 "TSTG2_pruned.nwk:md5,cdbdf0c634d75deb0d790b94fd43c147",
                 "TSTG2_reintegrated.log:md5,4f2bd7a232aa7eb2fcc96e04ae3a1a72",
                 "TSTG2_reintegrated_ids.txt:md5,72577b8fb203e894e2f4392635a64279",
+                "skipped_genes.tsv:md5,ca9eaabbcc4f82d032477f5b9f7c5dbb",
                 "TSTG1_seqkit_stats.tsv:md5,abf6a7c191df0692a4787c03cfc164ea",
                 "TSTG2_seqkit_stats.tsv:md5,236fccdbd53152af37666590500bca24"
             ]
         ],
-        "timestamp": "2026-12-23T03:05:46.447860237",
+        "timestamp": "2026-12-23T04:13:31.871199687",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"

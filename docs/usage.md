@@ -30,7 +30,7 @@ TSTG2,TSTG2_nt.fasta
 
 | Column      | Description                                                                                                                                                                                                                 |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`        | Gene name, without spaces and unique in the samplesheet. It names all the output files of that gene, and is used to find the seed gene's orthogroup in the reconciled tree.                                                 |
+| `id`        | Gene name, without spaces and unique in the samplesheet. It names all the output files of that gene.                                                                                                                        |
 | `fastafile` | FASTA file (`.fa`, `.fas` or `.fasta`) with the gene's seed sequence: a nucleotide coding sequence with `--blast_type nt` (searched with `blastn`), or a protein sequence with `--blast_type aa` (searched with `tblastn`). |
 
 An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline.
@@ -92,6 +92,8 @@ TD2 keeps the open reading frames of at least `--min_orf_length` amino acids (90
 
 Treerecs reconciles the FastTree gene tree with the species tree. FastTree gives each branch a local support between 0 and 1. With `--treerecs_threshold`, Treerecs first contracts the branches with a lower support, then resolves them with the fewest duplications and losses, so that poorly supported branches do not add duplications that split the orthogroup. When several resolutions are equally good, Treerecs picks one at random, so the reconciled tree, and possibly the orthogroup, can change from one run to the next. By default, no branch is contracted.
 
+The orthogroup is that of the gene of the best BLAST hit found in the reconciled tree, usually the seed sequence itself when the database holds it. The seeds are the sequences named after that gene (the second field of `SPECIES|GENE|ACCESSION`), whatever the samplesheet `id`. At each duplication, the side with the most seeds is kept, and the other side too when it is mostly made of seeds, so that a few misannotated sequences do not split the orthogroup. When the hits have no gene name (`unknowngene`), the best hit is the only seed.
+
 IsoSel then keeps one isoform per species in the orthogroup. With `--skip_isoform_selection`, every sequence of the orthogroup goes into the final alignment and tree, which may then hold several sequences per species. Use it when the database holds one isoform per gene.
 
 ## Final tree
@@ -108,6 +110,16 @@ Set `--iqtree_alrt` or `--iqtree_ufboot` to 0 to leave that support out. IQ-TREE
 
 > [!NOTE]
 > These options reach IQ-TREE through `ext.args`. Setting `ext.args` for `IQTREE` in a custom config (see [Custom Tool Arguments](#custom-tool-arguments)) replaces them: give the model, supports and seed there too.
+
+## Skipped genes
+
+A gene that cannot go through the whole pipeline is skipped with a warning, and the other genes go on. A gene is skipped when it has:
+
+- fewer than 3 sequences of species in the species tree after the BLAST search and ORF selection;
+- fewer than 3 sequences in its orthogroup;
+- fewer than 3 sequences after isoform selection.
+
+IsoSel and IQ-TREE need at least 3 sequences. The skipped genes are listed at the end of the run and in `pipeline_info/skipped_genes.tsv`, with the step and the reason. The sequence counts of the steps they reached are still in the MultiQC report.
 
 ## Running the pipeline
 

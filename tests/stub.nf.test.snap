@@ -214,12 +214,13 @@
                 "orthogroups/TSTG2_reintegrated_ids.txt",
                 "pipeline_info",
                 "pipeline_info/nf_core_genephylo_software_mqc_versions.yml",
+                "pipeline_info/skipped_genes.tsv",
                 "stats",
                 "stats/TSTG1_seqkit_stats.tsv",
                 "stats/TSTG2_seqkit_stats.tsv"
             ]
         ],
-        "timestamp": "2026-12-23T02:19:01.856907543",
+        "timestamp": "2026-12-23T04:17:29.189700092",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"
@@ -442,12 +443,13 @@
                 "orthogroups/TSTG2_reintegrated_ids.txt",
                 "pipeline_info",
                 "pipeline_info/nf_core_genephylo_software_mqc_versions.yml",
+                "pipeline_info/skipped_genes.tsv",
                 "stats",
                 "stats/TSTG1_seqkit_stats.tsv",
                 "stats/TSTG2_seqkit_stats.tsv"
             ]
         ],
-        "timestamp": "2026-12-23T02:19:56.855546447",
+        "timestamp": "2026-12-23T04:18:10.453166567",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"
@@ -665,12 +667,13 @@
                 "orthogroups/TSTG2_reintegrated_ids.txt",
                 "pipeline_info",
                 "pipeline_info/nf_core_genephylo_software_mqc_versions.yml",
+                "pipeline_info/skipped_genes.tsv",
                 "stats",
                 "stats/TSTG1_seqkit_stats.tsv",
                 "stats/TSTG2_seqkit_stats.tsv"
             ]
         ],
-        "timestamp": "2026-12-23T02:20:52.619880804",
+        "timestamp": "2026-12-23T04:18:48.150384681",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"
@@ -894,12 +897,13 @@
                 "orthogroups/TSTG2_reintegrated_ids.txt",
                 "pipeline_info",
                 "pipeline_info/nf_core_genephylo_software_mqc_versions.yml",
+                "pipeline_info/skipped_genes.tsv",
                 "stats",
                 "stats/TSTG1_seqkit_stats.tsv",
                 "stats/TSTG2_seqkit_stats.tsv"
             ]
         ],
-        "timestamp": "2026-12-23T02:21:49.110224955",
+        "timestamp": "2026-12-23T04:19:28.005984125",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"

@@ -2,7 +2,7 @@
 name: "extract_orthogroup"
 description: |
   Reconcile each gene tree with the species tree using Treerecs, select the
-  orthogroup holding the gene of interest, and extract the CDS of that
+  orthogroup holding the gene of the best BLAST hit, and extract the CDS of that
   orthogroup with SeqKit. Sequences of species missing from the species tree
   are removed from the gene tree before Treerecs, and added back to the
   orthogroup when the full gene tree places them within it (optional).
@@ -32,6 +32,14 @@ input:
         named SPECIES|GENE|ACCESSION
         Structure: [ val(meta), path(fasta) ]
       pattern: "*.{fa,fasta}"
+  - ch_hits:
+      type: file
+      description: |
+        Channel containing the tabular BLAST results of the seed sequence, best
+        hit first, with sseqid (db|ACCESSION|) in the first column: the seeds are
+        the sequences named after the gene of the best hit found in the tree
+        Structure: [ val(meta), path(txt) ]
+      pattern: "*.txt"
   - val_species_tree:
       type: file
       description: |

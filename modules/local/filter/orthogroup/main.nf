@@ -9,7 +9,7 @@ process FILTER_ORTHOGROUP {
         'community.wave.seqera.io/library/python_newick:f842e1918c19151d' }"
 
     input:
-    tuple val(meta), path(nhx)
+    tuple val(meta), path(nhx), path(hits)
 
     output:
     tuple val(meta), path("*_orthogroup_ids.txt"), emit: ids
@@ -23,7 +23,7 @@ process FILTER_ORTHOGROUP {
     """
     select_orthogroup.py \\
         ${nhx} \\
-        --gene ${meta.id} \\
+        --hits ${hits} \\
         --output ${prefix}_orthogroup_ids.txt \\
         --log ${prefix}_orthogroup.log \\
         ${args}

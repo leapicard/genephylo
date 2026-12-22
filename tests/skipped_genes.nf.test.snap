@@ -1,0 +1,316 @@
+{
+    "-profile test with a seed with no hit and an id matching no hit": {
+        "content": [
+            {
+                "BLAST_BLASTDBCMD": {
+                    "blastdbcmd": "2.17.0+"
+                },
+                "BLAST_BLASTN": {
+                    "blastn": "2.17.0+"
+                },
+                "BLAST_MAKEBLASTDB": {
+                    "makeblastdb": "2.17.0+"
+                },
+                "FASTTREE": {
+                    "fasttree": "2.2.0"
+                },
+                "FILTER_BLASTEXTRACT": {
+                    "gawk": "5.3.1"
+                },
+                "FILTER_CLEANORFS": {
+                    "gawk": "5.3.1"
+                },
+                "FILTER_ORTHOGROUP": {
+                    "newick": "1.11.0",
+                    "python": "3.14.11"
+                },
+                "IQTREE": {
+                    "iqtree": "3.1.4"
+                },
+                "ISOSEL": {
+                    "isosel": 2.0
+                },
+                "ISOSEL_BUILDMAP": {
+                    "gawk": "5.3.1"
+                },
+                "ISOSEL_IDS": {
+                    "seqkit": "2.13.0"
+                },
+                "MACSE_REFINEALIGNMENT": {
+                    "macse": 2.07
+                },
+                "MAFFT_FINAL": {
+                    "mafft": 7.52,
+                    "pigz": 2.8
+                },
+                "MAFFT_INITIAL": {
+                    "mafft": 7.52,
+                    "pigz": 2.8
+                },
+                "PRUNE_GENETREE": {
+                    "newick": "1.11.0",
+                    "python": "3.14.11"
+                },
+                "REINTEGRATE_SPECIES": {
+                    "newick": "1.11.0",
+                    "python": "3.14.11"
+                },
+                "RENAME_SEQS": {
+                    "python": "3.10.4"
+                },
+                "SEQKIT_GREP": {
+                    "seqkit": "2.13.0"
+                },
+                "SEQKIT_GREP_ISOSEL": {
+                    "seqkit": "2.13.0"
+                },
+                "SEQKIT_RMDUP": {
+                    "seqkit": "2.13.0"
+                },
+                "SEQKIT_STATS": {
+                    "seqkit": "2.13.0"
+                },
+                "SEQKIT_TRANSLATE": {
+                    "seqkit": "2.13.0"
+                },
+                "TD2_LONGORFS": {
+                    "TD2.LongOrfs": "1.1.0"
+                },
+                "TREERECS": {
+                    "treerecs": 1.2
+                },
+                "Workflow": {
+                    "nf-core/genephylo": "v1.0.0dev"
+                }
+            },
+            [
+                "blast",
+                "blast/NOHIT.fasta",
+                "blast/NOHIT.txt",
+                "blast/NOHIT_accessions.txt",
+                "blast/TSTG1.fasta",
+                "blast/TSTG1.txt",
+                "blast/TSTG1_accessions.txt",
+                "blast/WRONG.fasta",
+                "blast/WRONG.txt",
+                "blast/WRONG_accessions.txt",
+                "final",
+                "final/TSTG1.contree",
+                "final/TSTG1.iqtree",
+                "final/TSTG1.log",
+                "final/TSTG1.mldist",
+                "final/TSTG1.splits.nex",
+                "final/TSTG1.treefile",
+                "final/TSTG1_mafft.fas",
+                "final/TSTG1_mafft_AA.fas",
+                "final/TSTG1_mafft_NT.fas",
+                "final/WRONG.contree",
+                "final/WRONG.iqtree",
+                "final/WRONG.log",
+                "final/WRONG.mldist",
+                "final/WRONG.splits.nex",
+                "final/WRONG.treefile",
+                "final/WRONG_mafft.fas",
+                "final/WRONG_mafft_AA.fas",
+                "final/WRONG_mafft_NT.fas",
+                "initial",
+                "initial/NOHIT_clean.fasta",
+                "initial/NOHIT_filtered.fasta",
+                "initial/NOHIT_orfs",
+                "initial/NOHIT_orfs/longorfs",
+                "initial/NOHIT_orfs/longorfs/longest_orfs.cds",
+                "initial/NOHIT_orfs/longorfs/longest_orfs.gff3",
+                "initial/NOHIT_orfs/longorfs/longest_orfs.pep",
+                "initial/NOHIT_speciescodes.txt",
+                "initial/NOHIT_uniq.fasta",
+                "initial/NOHIT_uniq.log",
+                "initial/TSTG1_clean.fasta",
+                "initial/TSTG1_fasttree.nwk",
+                "initial/TSTG1_fasttree_tree.log",
+                "initial/TSTG1_filtered.fasta",
+                "initial/TSTG1_mafft.fas",
+                "initial/TSTG1_orfs",
+                "initial/TSTG1_orfs/longorfs",
+                "initial/TSTG1_orfs/longorfs/longest_orfs.cds",
+                "initial/TSTG1_orfs/longorfs/longest_orfs.gff3",
+                "initial/TSTG1_orfs/longorfs/longest_orfs.pep",
+                "initial/TSTG1_speciescodes.txt",
+                "initial/TSTG1_uniq.fasta",
+                "initial/TSTG1_uniq.log",
+                "initial/WRONG_clean.fasta",
+                "initial/WRONG_fasttree.nwk",
+                "initial/WRONG_fasttree_tree.log",
+                "initial/WRONG_filtered.fasta",
+                "initial/WRONG_mafft.fas",
+                "initial/WRONG_orfs",
+                "initial/WRONG_orfs/longorfs",
+                "initial/WRONG_orfs/longorfs/longest_orfs.cds",
+                "initial/WRONG_orfs/longorfs/longest_orfs.gff3",
+                "initial/WRONG_orfs/longorfs/longest_orfs.pep",
+                "initial/WRONG_speciescodes.txt",
+                "initial/WRONG_uniq.fasta",
+                "initial/WRONG_uniq.log",
+                "isoforms",
+                "isoforms/TSTG1_isoforms.tsv",
+                "isoforms/TSTG1_isosel.aln",
+                "isoforms/TSTG1_isosel.log",
+                "isoforms/TSTG1_isosel.scores",
+                "isoforms/TSTG1_isosel_cds.fa",
+                "isoforms/TSTG1_isosel_filtered.fasta",
+                "isoforms/TSTG1_isosel_ids.fasta",
+                "isoforms/TSTG1_orthogroup_protein.fasta",
+                "isoforms/WRONG_isoforms.tsv",
+                "isoforms/WRONG_isosel.aln",
+                "isoforms/WRONG_isosel.log",
+                "isoforms/WRONG_isosel.scores",
+                "isoforms/WRONG_isosel_cds.fa",
+                "isoforms/WRONG_isosel_filtered.fasta",
+                "isoforms/WRONG_isosel_ids.fasta",
+                "isoforms/WRONG_orthogroup_protein.fasta",
+                "multiqc",
+                "multiqc/multiqc_data",
+                "multiqc/multiqc_data/llms-full.txt",
+                "multiqc/multiqc_data/multiqc.log",
+                "multiqc/multiqc_data/multiqc.parquet",
+                "multiqc/multiqc_data/multiqc_citations.txt",
+                "multiqc/multiqc_data/multiqc_data.json",
+                "multiqc/multiqc_data/multiqc_general_stats.txt",
+                "multiqc/multiqc_data/multiqc_seqkit_stats.txt",
+                "multiqc/multiqc_data/multiqc_software_versions.txt",
+                "multiqc/multiqc_data/multiqc_sources.txt",
+                "multiqc/multiqc_data/seqkit-stats-seqcounts-plot.txt",
+                "multiqc/multiqc_data/seqkit-stats-table.txt",
+                "multiqc/multiqc_plots",
+                "multiqc/multiqc_plots/pdf",
+                "multiqc/multiqc_plots/pdf/seqkit-stats-seqcounts-plot.pdf",
+                "multiqc/multiqc_plots/pdf/seqkit-stats-table.pdf",
+                "multiqc/multiqc_plots/png",
+                "multiqc/multiqc_plots/png/seqkit-stats-seqcounts-plot.png",
+                "multiqc/multiqc_plots/png/seqkit-stats-table.png",
+                "multiqc/multiqc_plots/svg",
+                "multiqc/multiqc_plots/svg/seqkit-stats-seqcounts-plot.svg",
+                "multiqc/multiqc_plots/svg/seqkit-stats-table.svg",
+                "multiqc/multiqc_report.html",
+                "orthogroups",
+                "orthogroups/TSTG1.nhx",
+                "orthogroups/TSTG1.recphylo.xml",
+                "orthogroups/TSTG1_orthogroup.fa",
+                "orthogroups/TSTG1_orthogroup.log",
+                "orthogroups/TSTG1_orthogroup_ids.txt",
+                "orthogroups/TSTG1_pruned.log",
+                "orthogroups/TSTG1_pruned.nwk",
+                "orthogroups/TSTG1_reintegrated.log",
+                "orthogroups/TSTG1_reintegrated_ids.txt",
+                "orthogroups/WRONG.nhx",
+                "orthogroups/WRONG.recphylo.xml",
+                "orthogroups/WRONG_orthogroup.fa",
+                "orthogroups/WRONG_orthogroup.log",
+                "orthogroups/WRONG_orthogroup_ids.txt",
+                "orthogroups/WRONG_pruned.log",
+                "orthogroups/WRONG_pruned.nwk",
+                "orthogroups/WRONG_reintegrated.log",
+                "orthogroups/WRONG_reintegrated_ids.txt",
+                "pipeline_info",
+                "pipeline_info/nf_core_genephylo_software_mqc_versions.yml",
+                "pipeline_info/skipped_genes.tsv",
+                "stats",
+                "stats/NOHIT_seqkit_stats.tsv",
+                "stats/TSTG1_seqkit_stats.tsv",
+                "stats/WRONG_seqkit_stats.tsv"
+            ],
+            [
+                "NOHIT.fasta:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "NOHIT.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "NOHIT_accessions.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "TSTG1.fasta:md5,f74902f81448a5e3eba20385d654f3b3",
+                "TSTG1.txt:md5,644ad7e2b961b0fa93d63e945bf6bf7e",
+                "TSTG1_accessions.txt:md5,80865c4fed300e5c6e1350d8721fbab7",
+                "WRONG.fasta:md5,f74902f81448a5e3eba20385d654f3b3",
+                "WRONG.txt:md5,644ad7e2b961b0fa93d63e945bf6bf7e",
+                "WRONG_accessions.txt:md5,80865c4fed300e5c6e1350d8721fbab7",
+                "TSTG1.mldist:md5,939230e14f50d26341d22a79b6e82ad3",
+                "TSTG1_mafft.fas:md5,e306e7f06e06f63f1cc0c05958388eba",
+                "TSTG1_mafft_AA.fas:md5,8a33afd13bde7971749d03415d464d83",
+                "TSTG1_mafft_NT.fas:md5,f6a24eb524fe0bd140012cb7f6212ffe",
+                "WRONG.mldist:md5,939230e14f50d26341d22a79b6e82ad3",
+                "WRONG_mafft.fas:md5,e306e7f06e06f63f1cc0c05958388eba",
+                "WRONG_mafft_AA.fas:md5,8a33afd13bde7971749d03415d464d83",
+                "WRONG_mafft_NT.fas:md5,f6a24eb524fe0bd140012cb7f6212ffe",
+                "NOHIT_clean.fasta:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "NOHIT_filtered.fasta:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "longest_orfs.cds:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "longest_orfs.gff3:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "longest_orfs.pep:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "NOHIT_speciescodes.txt:md5,ba16a04f12aea085d3d267739980c1d2",
+                "NOHIT_uniq.fasta:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "NOHIT_uniq.log:md5,a41135cfe024baaf42f135583fe73f0d",
+                "TSTG1_clean.fasta:md5,ff3a442817a8a9fa2e2b77eb5fa8a007",
+                "TSTG1_fasttree.nwk:md5,ba9b12e0e590d13aeacc75ca02690ce4",
+                "TSTG1_filtered.fasta:md5,b506b3a1a9db3632bccd381048f95b6d",
+                "TSTG1_mafft.fas:md5,45560ad99ef16059dffb740a1ff48672",
+                "longest_orfs.cds:md5,64315cd9dcaf13949c544fedcbd940e4",
+                "longest_orfs.gff3:md5,69a23314ddc3e163a0d43af583b645af",
+                "longest_orfs.pep:md5,eb0fd9ada7a4b26448a7f77c9bf92a61",
+                "TSTG1_speciescodes.txt:md5,5c9fc8c998e5e9974fa7dfabc4c16c16",
+                "TSTG1_uniq.fasta:md5,49fa6d51bad7a7a1510506e1474ba9e2",
+                "TSTG1_uniq.log:md5,a41135cfe024baaf42f135583fe73f0d",
+                "WRONG_clean.fasta:md5,ff3a442817a8a9fa2e2b77eb5fa8a007",
+                "WRONG_fasttree.nwk:md5,ba9b12e0e590d13aeacc75ca02690ce4",
+                "WRONG_filtered.fasta:md5,b506b3a1a9db3632bccd381048f95b6d",
+                "WRONG_mafft.fas:md5,45560ad99ef16059dffb740a1ff48672",
+                "longest_orfs.cds:md5,64315cd9dcaf13949c544fedcbd940e4",
+                "longest_orfs.gff3:md5,69a23314ddc3e163a0d43af583b645af",
+                "longest_orfs.pep:md5,eb0fd9ada7a4b26448a7f77c9bf92a61",
+                "WRONG_speciescodes.txt:md5,5c9fc8c998e5e9974fa7dfabc4c16c16",
+                "WRONG_uniq.fasta:md5,49fa6d51bad7a7a1510506e1474ba9e2",
+                "WRONG_uniq.log:md5,a41135cfe024baaf42f135583fe73f0d",
+                "TSTG1_isoforms.tsv:md5,7d77b7ac8af538d73914e2c6025bde19",
+                "TSTG1_isosel.aln:md5,9ee87b19faa43b04a16004690d970071",
+                "TSTG1_isosel.scores:md5,5e5365b9208390326ae411a6f2a55c62",
+                "TSTG1_isosel_cds.fa:md5,e8c83d479a7931357cc0784b87ce09f5",
+                "TSTG1_isosel_filtered.fasta:md5,d104a7e45b764489abfbe6df815d70f7",
+                "TSTG1_isosel_ids.fasta:md5,7b306734ad1926224ed2c3dd195cc8e1",
+                "TSTG1_orthogroup_protein.fasta:md5,48081be382c86f7f260a749c19894ef0",
+                "WRONG_isoforms.tsv:md5,7d77b7ac8af538d73914e2c6025bde19",
+                "WRONG_isosel.aln:md5,9ee87b19faa43b04a16004690d970071",
+                "WRONG_isosel.scores:md5,5e5365b9208390326ae411a6f2a55c62",
+                "WRONG_isosel_cds.fa:md5,e8c83d479a7931357cc0784b87ce09f5",
+                "WRONG_isosel_filtered.fasta:md5,d104a7e45b764489abfbe6df815d70f7",
+                "WRONG_isosel_ids.fasta:md5,7b306734ad1926224ed2c3dd195cc8e1",
+                "WRONG_orthogroup_protein.fasta:md5,48081be382c86f7f260a749c19894ef0",
+                "multiqc_citations.txt:md5,c94ed9029091505edb952645737b035b",
+                "multiqc_general_stats.txt:md5,aa431729c2a5fe287656e8c8a16eac69",
+                "multiqc_seqkit_stats.txt:md5,2ed5fa11080d2658bcf9b40a92cabf79",
+                "seqkit-stats-seqcounts-plot.txt:md5,fcd52e53ffa7aca2524c6fbcdc866fff",
+                "seqkit-stats-table.txt:md5,083673c0878ac67b0c3819b8aae96862",
+                "TSTG1.nhx:md5,c4202542f3721f60e01860948027366a",
+                "TSTG1.recphylo.xml:md5,680604cb29a54fabe48fd7ed4517e3cf",
+                "TSTG1_orthogroup.fa:md5,b31e0c70908174b0e6bce1e8c03cc21a",
+                "TSTG1_orthogroup.log:md5,4c0552a43a3295ebf5cfb052f4c1b188",
+                "TSTG1_orthogroup_ids.txt:md5,a8375cf120f3edce6a65805d951bcca9",
+                "TSTG1_pruned.log:md5,fe2614b749f2e2f82aee17c925a8370f",
+                "TSTG1_pruned.nwk:md5,8fb27eb6dc9dc7714e75c053ad3d4d88",
+                "TSTG1_reintegrated.log:md5,9cbb977a19f14117d2960240c6ba2802",
+                "TSTG1_reintegrated_ids.txt:md5,a8375cf120f3edce6a65805d951bcca9",
+                "WRONG.nhx:md5,c4202542f3721f60e01860948027366a",
+                "WRONG.recphylo.xml:md5,680604cb29a54fabe48fd7ed4517e3cf",
+                "WRONG_orthogroup.fa:md5,b31e0c70908174b0e6bce1e8c03cc21a",
+                "WRONG_orthogroup.log:md5,2e6633b5784a03070fd8b2beeadf84c2",
+                "WRONG_orthogroup_ids.txt:md5,a8375cf120f3edce6a65805d951bcca9",
+                "WRONG_pruned.log:md5,81a0ae8f69087be44baed19a215f29e5",
+                "WRONG_pruned.nwk:md5,8fb27eb6dc9dc7714e75c053ad3d4d88",
+                "WRONG_reintegrated.log:md5,58893b3e721336f532eeb2a0c513aea6",
+                "WRONG_reintegrated_ids.txt:md5,a8375cf120f3edce6a65805d951bcca9",
+                "skipped_genes.tsv:md5,d088206cdf7c1174fe7333b9e2844d5d",
+                "NOHIT_seqkit_stats.tsv:md5,1b2876ff4f2097ff131d1a66b1fca5d4",
+                "TSTG1_seqkit_stats.tsv:md5,abf6a7c191df0692a4787c03cfc164ea",
+                "WRONG_seqkit_stats.tsv:md5,e519cd97160bd992e2219a732a1650f8"
+            ]
+        ],
+        "timestamp": "2026-12-23T04:04:10.027436482",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    }
+}

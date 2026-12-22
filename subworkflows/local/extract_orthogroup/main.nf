@@ -11,6 +11,7 @@ workflow EXTRACT_ORTHOGROUP {
     take:
     ch_tree: Channel<Tuple>           // gene tree: [ meta, nwk ]
     ch_fasta: Channel<Tuple>          // CDS, one per sequence: [ meta, fasta ]
+    ch_hits: Channel<Tuple>           // tabular BLAST results of the seed, best hit first: [ meta, txt ]
     val_species_tree: Path            // species tree, with leaves named by species code
     val_skip_missing_species: Boolean // do not add back the sequences of species missing from the species tree
 
@@ -22,8 +23,13 @@ workflow EXTRACT_ORTHOGROUP {
     // the NHX output ("-O nhx" in ext.args) flags the duplication nodes
     def ch_nhx = TREERECS ( ch_pruned.map { meta, tree -> tuple(meta, tree, val_species_tree) } ).nhx
 
-    // ids of the sequences in the orthogroup of the gene of interest
-    def ch_orthogroup_ids = FILTER_ORTHOGROUP ( ch_nhx ).ids
+    // ids of the sequences in the orthogroup of the gene of the best BLAST hit; typed channels can only join records
+    def ch_orthogroup_ids = FILTER_ORTHOGROUP (
+        ch_nhx
+            .map { meta, nhx -> record(id: meta.id, meta: meta, nhx: nhx) }
+            .join( ch_hits.map { meta, hits -> record(id: meta.id, hits: hits) }, by: 'id' )
+            .map { r -> tuple(r.meta, r.nhx, r.hits) }
+    ).ids
 
     // add back the sequences of the missing species that the full gene tree places within the orthogroup;
     // typed channels can only join records

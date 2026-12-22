@@ -7,14 +7,17 @@ Each node of the NHX tree carries a duplication flag (D=Y or D=N). The gene tree
 is walked from the root:
   - leaf         -> kept
   - speciation   -> all children kept (different species lineages)
-  - duplication  -> the child holding the most seed sequences (leaves whose gene
-                    field matches the gene of interest) is kept. The other child
+  - duplication  -> the child holding the most seed sequences is kept. The other child
                     is kept too only if it is mostly made of seeds as well
                     (artefactual or in-paralog duplication); if it is mostly made
                     of other sequences, the duplication is the paralog split and
                     that child is dropped.
 
-Sequence names are expected as SPECIES|GENE|ACCESSION. Selected sequence names
+Sequence names are expected as SPECIES|GENE|ACCESSION. The seeds are the
+sequences named after the gene of interest (field 2, case-insensitive). With
+--hits, the gene of interest is the gene name of the best BLAST hit found in the
+tree; when that hit has no gene name ('unknowngene'), it is the only seed.
+Selected sequence names
 are written one per line to <gene>_orthogroup_ids.txt; a summary of the
 selection (counts and warnings useful for curation) is written to
 <gene>_orthogroup.log.
@@ -29,11 +32,6 @@ import newick
 
 def is_duplication(node):
     return node.properties.get("D") == "Y"
-
-
-def gene_field(name, sep):
-    fields = name.split(sep)
-    return fields[1] if len(fields) >= 3 else None
 
 
 def select(node, seeds, threshold, warnings):
@@ -65,21 +63,51 @@ def select(node, seeds, threshold, warnings):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("nhx", type=Path, help="Treerecs output file (NHX)")
-    parser.add_argument("-g", "--gene", help="gene of interest (default: file name before the first '.', e.g. TSTG1.nhx -> TSTG1)")
+    seeds = parser.add_mutually_exclusive_group(required=True)
+    seeds.add_argument("-g", "--gene", help="gene of interest: the seeds are the sequences named after it")
+    seeds.add_argument("--hits", type=Path,
+                       help="tabular BLAST results of the seed sequence, best hit first (sseqid in the first column, "
+                            "as db|ACCESSION|): the gene of interest is the gene name of the best hit found in the tree")
+    parser.add_argument("-p", "--prefix", help="prefix of the default output files (default: the gene of interest)")
     parser.add_argument("-s", "--sep", default="|", help="field separator in sequence names (default: '|')")
     parser.add_argument("-t", "--threshold", type=float, default=0.8,
                         help="at a duplication, the clade without the most seeds is dropped as paralogous "
                              "when at most 1 - THRESHOLD of its sequences are seeds (default: 0.8, "
                              "i.e. <= 20%% seeds); tolerates a few misannotated sequences")
     parser.add_argument("-o", "--output", type=Path,
-                        help="file for the selected sequence names (default: <gene>_orthogroup_ids.txt; '-' for stdout)")
+                        help="file for the selected sequence names (default: <prefix>_orthogroup_ids.txt; '-' for stdout)")
     parser.add_argument("-l", "--log", type=Path,
-                        help="log file for the selection summary (default: <gene>_orthogroup.log)")
+                        help="log file for the selection summary (default: <prefix>_orthogroup.log)")
     args = parser.parse_args()
 
-    gene = args.gene or args.nhx.name.split(".")[0]
-    log_path = args.log or Path(f"{gene}_orthogroup.log")
-    output_path = args.output or Path(f"{gene}_orthogroup_ids.txt")
+    # Treerecs writes a "> family ..." header line before each tree
+    text = "\n".join(line for line in args.nhx.read_text().splitlines() if not line.startswith(">"))
+    trees = newick.loads(text)
+    leaves = [leaf.unquoted_name for tree in trees for leaf in tree.get_leaves()]
+
+    def fields(name):
+        return name.split(args.sep)
+
+    best_hit, seed_names = None, None
+    if args.hits:
+        # accession of each hit, best first: the fields between the first and the last '|' of sseqid
+        by_accession = {fields(n)[2]: n for n in leaves if len(fields(n)) >= 3}
+        for line in args.hits.read_text().splitlines():
+            sseqid = line.split("\t")[0].strip()
+            parts = sseqid.split("|")
+            accessions = parts[1:-1] if len(parts) > 2 else [sseqid]
+            best_hit = next((by_accession[a] for a in accessions if a in by_accession), None)
+            if best_hit:
+                break
+        gene = fields(best_hit)[1] if best_hit else None
+        if gene is not None and gene.lower() == "unknowngene":
+            seed_names = {best_hit}
+    else:
+        gene = args.gene
+
+    prefix = args.prefix or gene or "unknown"
+    log_path = args.log or Path(f"{prefix}_orthogroup.log")
+    output_path = args.output or Path(f"{prefix}_orthogroup_ids.txt")
     log = open(log_path, "w")
 
     def fail(message):
@@ -89,17 +117,21 @@ def main():
 
     print(f"input: {args.nhx}", file=log)
     print(f"output: {output_path}", file=log)
-    print(f"gene: {gene}", file=log)
+    if args.hits:
+        print(f"BLAST hits: {args.hits}", file=log)
+        if best_hit is None:
+            fail(f"none of the BLAST hits in {args.hits} is in {args.nhx}")
+        print(f"best BLAST hit in the tree: {best_hit}", file=log)
+    print(f"gene: {gene}" + (" (no gene name: the best hit is the only seed)" if seed_names else ""), file=log)
     print(f"separator: {args.sep}", file=log)
     print(f"threshold: {args.threshold}", file=log)
 
     def is_seed(name):
-        field = gene_field(name, args.sep)
-        return field is not None and field.lower() == gene.lower()
+        if seed_names is not None:
+            return name in seed_names
+        f = fields(name)
+        return len(f) >= 3 and f[1].lower() == gene.lower()
 
-    # Treerecs writes a "> family ..." header line before each tree
-    text = "\n".join(line for line in args.nhx.read_text().splitlines() if not line.startswith(">"))
-    trees = newick.loads(text)
     if not trees:
         fail(f"no tree found in {args.nhx}")
 

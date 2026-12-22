@@ -110,6 +110,7 @@
                     "type": "integer",
                     "default": 50,
                     "description": "Minimum query coverage per HSP, in % (`-qcov_hsp_perc`).",
+                    "help_text": "A `blast_coverage` column in the samplesheet overrides it for its gene.",
                     "minimum": 0,
                     "maximum": 100
                 },
@@ -117,6 +118,7 @@
                     "type": "integer",
                     "default": 50,
                     "description": "Minimum percentage identity of the hits (`-perc_identity`). Only used for nucleotide seeds (blastn): tblastn has no such option.",
+                    "help_text": "A `blast_identity` column in the samplesheet overrides it for its gene.",
                     "minimum": 0,
                     "maximum": 100
                 },
@@ -124,19 +126,21 @@
                     "type": "number",
                     "default": 0.1,
                     "description": "Maximum E-value of the hits (`-evalue`): the number of hits with a similar or better score expected by chance in a database of this size.",
+                    "help_text": "A `blast_evalue` column in the samplesheet overrides it for its gene.",
                     "exclusiveMinimum": 0
                 },
                 "blast_hits": {
                     "type": "integer",
                     "default": 1000,
                     "description": "Maximum number of hits kept for each seed sequence (`-max_target_seqs`).",
+                    "help_text": "A `blast_hits` column in the samplesheet overrides it for its gene.",
                     "minimum": 1
                 },
                 "blast_taxids": {
                     "type": ["string", "integer"],
                     "pattern": "^\\d+(,\\d+)*$",
                     "description": "Comma-separated NCBI taxids to restrict the search to, with their descendants, e.g. `9606,10090` (`-taxids`).",
-                    "help_text": "BLAST filters by taxid with NCBI's taxonomy file `taxonomy4blast.sqlite3`, which comes with `taxdb` (`taxdb.tar.gz`) and is used along with it. With `--blastdb_taxnames`, `taxdb` is not used: BLAST then ignores `--blast_taxids` and searches the whole database, unless the database folder holds `taxonomy4blast.sqlite3`."
+                    "help_text": "A `blast_taxids` column in the samplesheet overrides it for its gene. BLAST filters by taxid with NCBI's taxonomy file `taxonomy4blast.sqlite3`, which comes with `taxdb` (`taxdb.tar.gz`) and is used along with it. With `--blastdb_taxnames`, `taxdb` is not used: BLAST then ignores `--blast_taxids` and searches the whole database, unless the database folder holds `taxonomy4blast.sqlite3`."
                 }
             },
             "required": ["blast_coverage", "blast_identity", "blast_evalue", "blast_hits"],
@@ -171,13 +175,13 @@
             "type": "object",
             "description": "Options for the gene tree reconciliation, the isoform selection and the final phylogeny.",
             "default": "",
-            "required": ["species_tree"],
             "properties": {
                 "species_tree": {
                     "type": "string",
                     "format": "file-path",
                     "exists": true,
-                    "description": "Species tree (Newick) used by Treerecs to reconcile the gene trees."
+                    "description": "Species tree (Newick) used by Treerecs to reconcile the gene trees. Required unless every row of the samplesheet gives its own in the `species_tree` column.",
+                    "help_text": "A `species_tree` column in the samplesheet overrides this tree for its gene, so that genes of different groups of species can run together."
                 },
                 "treerecs_threshold": {
                     "type": "number",

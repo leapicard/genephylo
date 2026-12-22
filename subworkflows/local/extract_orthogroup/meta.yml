@@ -22,7 +22,9 @@ input:
   - ch_tree:
       type: file
       description: |
-        Channel containing the gene tree
+        Channel containing the gene tree, with meta.species_tree the species tree
+        of the gene (Newick, leaves named by the species codes used in the
+        sequence names)
         Structure: [ val(meta), path(nwk) ]
       pattern: "*.nwk"
   - ch_fasta:
@@ -40,12 +42,6 @@ input:
         the sequences named after the gene of the best hit found in the tree
         Structure: [ val(meta), path(txt) ]
       pattern: "*.txt"
-  - val_species_tree:
-      type: file
-      description: |
-        Species tree in Newick format, with leaves named by the species codes
-        used in the sequence names
-      pattern: "*.{nwk,newick,tree}"
   - val_skip_missing_species:
       type: boolean
       description: |

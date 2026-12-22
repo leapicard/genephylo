@@ -9,16 +9,16 @@ include { SEQKIT_RMDUP                    } from '../../../modules/nf-core/seqki
 workflow RETRIEVE_SEQUENCES {
 
     take:
-    ch_fasta: Channel<Tuple>      // query sequences, with meta.seq_type 'nt' or 'aa': [ meta, fasta ]
+    ch_fasta: Channel<Tuple>      // query sequences, with meta.seq_type 'nt' or 'aa' and the BLAST settings of each gene: [ meta, fasta ]
     ch_blastdb: Value<Tuple>      // BLAST database folder: [ meta, db ]
     ch_taxdb: Value<List<Path>>   // [ folder holding taxdb.btd and taxdb.bti ], or [] when species names do not come from taxdb
-    val_blast_taxids: String?               // comma-separated taxids to restrict the blastn search to (optional)
     val_extract_program: Path               // awk program printing the accession of each BLAST hit, one per line
 
     main:
-    // nucleotide queries: blastn; protein queries: tblastn
+    // nucleotide queries: blastn; protein queries: tblastn.
+    // The taxids differ between genes: they go with the other settings of each gene in ext.args, not as a module input
     def ch_blastn_out = BLAST_BLASTN(
-        ch_fasta.filter { meta, _fasta -> meta.seq_type == 'nt' }, ch_blastdb, [], val_blast_taxids, [], ch_taxdb
+        ch_fasta.filter { meta, _fasta -> meta.seq_type == 'nt' }, ch_blastdb, [], '', [], ch_taxdb
     ).txt
     def ch_tblastn_out = BLAST_TBLASTN( ch_fasta.filter { meta, _fasta -> meta.seq_type == 'aa' }, ch_blastdb, ch_taxdb ).txt
     def ch_blast_out = ch_blastn_out.mix( ch_tblastn_out )

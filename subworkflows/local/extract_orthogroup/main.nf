@@ -9,19 +9,18 @@ include { SEQKIT_GREP         } from '../../../modules/nf-core/seqkit/grep/main'
 workflow EXTRACT_ORTHOGROUP {
 
     take:
-    ch_tree: Channel<Tuple>           // gene tree: [ meta, nwk ]
+    ch_tree: Channel<Tuple>           // gene tree, with meta.species_tree the species tree of the gene: [ meta, nwk ]
     ch_fasta: Channel<Tuple>          // CDS, one per sequence: [ meta, fasta ]
     ch_hits: Channel<Tuple>           // tabular BLAST results of the seed, best hit first: [ meta, txt ]
-    val_species_tree: Path            // species tree, with leaves named by species code
     val_skip_missing_species: Boolean // do not add back the sequences of species missing from the species tree
 
     main:
     // Treerecs stops on a sequence whose species is not in the species tree: remove these sequences from the gene tree
-    def ch_pruned = PRUNE_GENETREE ( ch_tree.map { meta, tree -> tuple(meta, tree, val_species_tree) } ).tree
+    def ch_pruned = PRUNE_GENETREE ( ch_tree.map { meta, tree -> tuple(meta, tree, meta.species_tree) } ).tree
 
     // reconcile the gene tree with the species tree to place duplications and find the orthogroups;
     // the NHX output ("-O nhx" in ext.args) flags the duplication nodes
-    def ch_nhx = TREERECS ( ch_pruned.map { meta, tree -> tuple(meta, tree, val_species_tree) } ).nhx
+    def ch_nhx = TREERECS ( ch_pruned.map { meta, tree -> tuple(meta, tree, meta.species_tree) } ).nhx
 
     // ids of the sequences in the orthogroup of the gene of the best BLAST hit; typed channels can only join records
     def ch_orthogroup_ids = FILTER_ORTHOGROUP (
@@ -39,7 +38,7 @@ workflow EXTRACT_ORTHOGROUP {
             ch_tree
                 .map { meta, tree -> record(id: meta.id, meta: meta, tree: tree) }
                 .join( ch_orthogroup_ids.map { meta, ids -> record(id: meta.id, ids: ids) }, by: 'id' )
-                .map { r -> tuple(r.meta, r.tree, r.ids, val_species_tree) }
+                .map { r -> tuple(r.meta, r.tree, r.ids, r.meta.species_tree) }
         ).ids
 
     // match the CDS of each gene with its orthogroup ids

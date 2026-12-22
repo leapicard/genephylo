@@ -22,7 +22,10 @@ input:
       type: file
       description: |
         Channel containing the query sequences, with meta.seq_type 'nt'
-        (searched with blastn) or 'aa' (searched with tblastn)
+        (searched with blastn) or 'aa' (searched with tblastn), and the BLAST
+        settings of each gene, read by ext.args: meta.blast_evalue,
+        meta.blast_identity, meta.blast_hits, meta.blast_coverage and
+        meta.blast_taxids
         Structure: [ val(meta), path(fasta) ]
       pattern: "*.{fa,fasta,fas}"
   - ch_blastdb:
@@ -37,11 +40,6 @@ input:
         taxdb.btd and taxdb.bti, or an empty list when the species names do not
         come from taxdb
         Structure: [ path(taxdb) ] or []
-  - val_blast_taxids:
-      type: string
-      description: |
-        Optional comma-separated list of NCBI taxids the blastn search is
-        restricted to. Not used with tblastn.
   - val_extract_program:
       type: file
       description: |

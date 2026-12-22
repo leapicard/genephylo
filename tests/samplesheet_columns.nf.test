@@ -1,0 +1,55 @@
+nextflow_pipeline {
+
+    name "Test pipeline with the species tree and BLAST settings given for each gene in the samplesheet"
+    script "../main.nf"
+    tag "pipeline"
+    tag "samplesheet_columns"
+
+    test("-profile test with species_tree and blast_identity columns, without --species_tree") {
+
+        when {
+            // TSTG1 gives the test species tree and takes the BLAST settings of the parameters; TSTG1B, the same seed,
+            // gives the tree without the cat (FELCAT) and a higher identity. Written to launchDir, outside the results
+            // checked below
+            def testdata = 'https://raw.githubusercontent.com/nf-core/test-datasets/genephylo/testdata'
+            def sptree = new URI("${testdata}/speciestree/mammals_sptree_codes.nwk").toURL().text
+            def sptree_no_felcat = new File("${launchDir}/mammals_sptree_codes_no_felcat.nwk")
+            sptree_no_felcat.parentFile.mkdirs()
+            sptree_no_felcat.text = sptree.replace('(CANLUF,FELCAT)', 'CANLUF')
+            def samplesheet = new File("${launchDir}/samplesheet_columns.csv")
+            samplesheet.text = [
+                "id,fastafile,species_tree,blast_identity",
+                "TSTG1,${testdata}/blastquery/TSTG1_nt.fasta,${testdata}/speciestree/mammals_sptree_codes.nwk,",
+                "TSTG1B,${testdata}/blastquery/TSTG1_nt.fasta,${sptree_no_felcat},95"
+            ].join('\n') + '\n'
+            params {
+                outdir       = "$outputDir"
+                input        = samplesheet.toString()
+                species_tree = null
+            }
+        }
+
+        then {
+            // stable_path: All files + folders in ${params.outdir}/ with a stable path (including file name)
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            // stable_content: All files in ${params.outdir}/ with stable content
+            def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
+            assert workflow.success
+            assertAll(
+                { assert snapshot(
+                    // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_genephylo_software_mqc_versions.yml"),
+                    // All stable path name, with a relative path
+                    stable_path,
+                    // All files with stable contents
+                    stable_content
+                ).match() },
+                // each gene is reconciled with its own species tree
+                { assert new File("${params.outdir}/orthogroups/TSTG1_pruned.nwk").text.contains('FELCAT') },
+                { assert !new File("${params.outdir}/orthogroups/TSTG1B_pruned.nwk").text.contains('FELCAT') },
+                // a higher identity keeps fewer BLAST hits
+                { assert new File("${params.outdir}/blast/TSTG1B.txt").readLines().size() < new File("${params.outdir}/blast/TSTG1.txt").readLines().size() }
+            )
+        }
+    }
+}

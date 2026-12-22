@@ -35,6 +35,28 @@ TSTG2,TSTG2_nt.fasta
 
 An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline.
 
+### Settings for each gene
+
+Optional columns set the species tree and the BLAST search of each gene. Each one is named after the parameter it overrides for its gene. An empty cell, or a column left out, takes the value of the parameter, so a run can mix genes from different groups of species, each with its own tree and taxa:
+
+```csv title="samplesheet.csv"
+id,fastafile,species_tree,blast_taxids,blast_identity
+TSTG1,TSTG1_nt.fasta,mammals.nwk,40674,
+TSTG2,TSTG2_nt.fasta,birds.nwk,8782,70
+TSTG3,TSTG3_nt.fasta,,,
+```
+
+| Column           | Overrides                                                                         |
+| ---------------- | --------------------------------------------------------------------------------- |
+| `species_tree`   | `--species_tree` (see [Species tree](#species-tree))                              |
+| `blast_taxids`   | `--blast_taxids`: comma-separated taxids, in double quotes when there are several |
+| `blast_identity` | `--blast_identity` (nucleotide seeds only)                                        |
+| `blast_coverage` | `--blast_coverage`                                                                |
+| `blast_evalue`   | `--blast_evalue`                                                                  |
+| `blast_hits`     | `--blast_hits`                                                                    |
+
+`--species_tree` can be left out when every gene gives its own tree.
+
 ## BLAST database
 
 `--blastdb_option` selects where the database comes from:
@@ -47,7 +69,7 @@ An [example samplesheet](../assets/samplesheet.csv) has been provided with the p
 
 The database is not saved in the results folder by default, as a downloaded NCBI database can be very large. To keep it, for example to reuse it in later runs with `--blastdb_option current`, add `--save_blastdb`: the database is then saved in `<OUTDIR>/blast/BLASTDB/`, and the taxonomy files, when downloaded separately, in `<OUTDIR>/blast/taxdb/`.
 
-The search itself is tuned with `--blast_identity`, `--blast_coverage`, `--blast_evalue` and `--blast_hits`, and can be restricted to some taxa with `--blast_taxids`. `--blast_identity` only applies to `blastn` (nucleotide seeds), as `tblastn` has no identity threshold. `--blast_taxids` also keeps the descendants of each taxid (e.g. `9443` for all primates). BLAST filters by taxid with NCBI's taxonomy file `taxonomy4blast.sqlite3`, which comes with `taxdb` and is used along with it. With `--blastdb_taxnames`, `taxdb` is not used: BLAST then ignores `--blast_taxids` and searches the whole database, unless the database folder holds `taxonomy4blast.sqlite3`. See the [parameter documentation](https://nf-co.re/genephylo/parameters) for details.
+The search itself is tuned with `--blast_identity`, `--blast_coverage`, `--blast_evalue` and `--blast_hits`, and can be restricted to some taxa with `--blast_taxids`; samplesheet columns of the same names set them for a single gene (see [Settings for each gene](#settings-for-each-gene)). `--blast_identity` only applies to `blastn` (nucleotide seeds), as `tblastn` has no identity threshold. `--blast_taxids` also keeps the descendants of each taxid (e.g. `9443` for all primates). BLAST filters by taxid with NCBI's taxonomy file `taxonomy4blast.sqlite3`, which comes with `taxdb` and is used along with it. With `--blastdb_taxnames`, `taxdb` is not used: BLAST then ignores `--blast_taxids` and searches the whole database, unless the database folder holds `taxonomy4blast.sqlite3`. See the [parameter documentation](https://nf-co.re/genephylo/parameters) for details.
 
 ### Species names
 
@@ -65,7 +87,7 @@ A taxid without a scientific name keeps its taxid as species code, and its seque
 
 ## Species tree
 
-`--species_tree` is a rooted species tree in Newick format, used by Treerecs to reconcile each gene tree and find the seed gene's orthogroup. Its leaf names must be the species codes the pipeline builds from the scientific names:
+`--species_tree`, or the `species_tree` column of the samplesheet for a single gene (see [Settings for each gene](#settings-for-each-gene)), is a rooted species tree in Newick format, used by Treerecs to reconcile each gene tree and find the seed gene's orthogroup. Its leaf names must be the species codes the pipeline builds from the scientific names:
 
 | Scientific name                        | Code                                        | Example                               |
 | -------------------------------------- | ------------------------------------------- | ------------------------------------- |

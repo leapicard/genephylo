@@ -74,7 +74,6 @@ workflow GENEPHYLO {
         ch_samplesheet.map { meta, fasta -> tuple(meta, file(fasta)) },
         ch_blastdb,
         PREPARE_BLASTDB.out.taxdb,
-        (params.blast_taxids ?: "").toString(), // a single taxid on the command line is read as a number
         file("${projectDir}/assets/awk/blastextract.awk", checkIfExists: true)
     )
     ch_rmdup = RETRIEVE_SEQUENCES.out.fasta
@@ -95,11 +94,9 @@ workflow GENEPHYLO {
     )
 
     // A gene that cannot go through the whole pipeline is skipped with a warning, so that it does not stop the run.
-    // Before the gene tree: at least 3 sequences of species in the species tree
-    def species_tree = file(params.species_tree, checkIfExists: true)
-    def species = newickLeaves(species_tree)
+    // Before the gene tree: at least 3 sequences of species in the gene's species tree
     def ch_cds = PREPARE_CDS.out.fasta
-        .map { meta, fasta -> [ meta, fasta, cdsSkipReason(fasta, species) ] }
+        .map { meta, fasta -> [ meta, fasta, cdsSkipReason(fasta, newickLeaves(meta.species_tree)) ] }
         .branch { _meta, _fasta, reason ->
             skipped: reason
             kept: true
@@ -122,7 +119,6 @@ workflow GENEPHYLO {
         ch_fasttree_out,
         ch_aln_in,
         ch_blast_out,
-        species_tree,
         params.skip_missing_species
     )
 

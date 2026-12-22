@@ -107,10 +107,19 @@ workflow PIPELINE_INITIALISATION {
     // Create channel from input file provided through params.input
     //
 
+    // settings of each gene: its own from the samplesheet or the pipeline's parameters,
+    // and a nucleotide or protein seed, searched with blastn or tblastn
+    def genes = samplesheetToList(input, "${projectDir}/assets/schema_input.json")
+        .collect { meta, fasta -> [ geneSettings(meta) + [ seq_type: seedType(file(fasta)) ], fasta ] }
+
+    // BLAST filters by taxid only with NCBI's taxonomy4blast.sqlite3, which comes with taxdb, not with a names table;
+    // a warning rather than an error, as an existing database folder (current) may hold the file
+    if (params.blastdb_taxnames && genes.any { meta, _fasta -> meta.blast_taxids }) {
+        log.warn("BLAST taxids (--blast_taxids or the blast_taxids column of the samplesheet) need NCBI's taxonomy file taxonomy4blast.sqlite3, which is not downloaded with --blastdb_taxnames: unless the database folder holds it, BLAST will ignore them and search the whole database.")
+    }
+
     channel
-        .fromList(samplesheetToList(input, "${projectDir}/assets/schema_input.json"))
-        // nucleotide or protein seed, searched with blastn or tblastn
-        .map { meta, fasta -> [ meta + [ seq_type: seedType(file(fasta)) ], fasta ] }
+        .fromList(genes)
         .set { ch_samplesheet }
 
     emit:
@@ -187,6 +196,30 @@ def seedType(fasta) {
 }
 
 //
+// Settings of a gene: the optional columns of the samplesheet, empty ([]) when not given, fall back to the parameter
+// of the same name
+//
+def geneSettings(meta) {
+    def species_tree = geneSetting(meta, 'species_tree', params.species_tree ? file(params.species_tree, checkIfExists: true) : null)
+    if (!species_tree) {
+        error("Gene ${meta.id} has no species tree: give one with --species_tree, or in the species_tree column of the samplesheet.")
+    }
+    return meta + [
+        species_tree:   species_tree,
+        // a single taxid is read as a number
+        blast_taxids:   geneSetting(meta, 'blast_taxids', params.blast_taxids ?: '').toString(),
+        blast_identity: geneSetting(meta, 'blast_identity', params.blast_identity),
+        blast_coverage: geneSetting(meta, 'blast_coverage', params.blast_coverage),
+        blast_evalue:   geneSetting(meta, 'blast_evalue', params.blast_evalue),
+        blast_hits:     geneSetting(meta, 'blast_hits', params.blast_hits)
+    ]
+}
+
+def geneSetting(meta, name, fallback) {
+    return meta[name] == null || meta[name] == [] ? fallback : meta[name]
+}
+
+//
 // Gene checks: a gene goes on with at least 3 sequences, as IsoSel and IQ-TREE fail with fewer.
 // Stub runs write empty files: every gene goes on
 //
@@ -249,11 +282,6 @@ def validateInputParameters() {
     }
     if (params.blastdb_option == 'current' && !params.blastdb_dir) {
         error("--blastdb_option current needs --blastdb_dir, the folder holding the existing BLAST database.")
-    }
-    // BLAST filters by taxid only with NCBI's taxonomy4blast.sqlite3, which comes with taxdb, not with a names table;
-    // a warning rather than an error, as an existing database folder (current) may hold the file
-    if (params.blast_taxids && params.blastdb_taxnames) {
-        log.warn("--blast_taxids needs NCBI's taxonomy file taxonomy4blast.sqlite3, which is not downloaded with --blastdb_taxnames: unless the database folder holds it, BLAST will ignore --blast_taxids and search the whole database.")
     }
     // IQ-TREE's ultrafast bootstrap needs at least 1000 replicates: catch a smaller number before the whole pipeline runs
     if (params.iqtree_ufboot && params.iqtree_ufboot < 1000) {

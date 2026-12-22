@@ -20,6 +20,46 @@
                 "exists": true,
                 "pattern": "^\\S+\\.fa(sta?|s)?$",
                 "errorMessage": "Fasta file containing at least 1 sequence must be provided, cannot contain spaces and must have extension '.fa', '.fas' or '.fasta'"
+            },
+            "species_tree": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+$",
+                "errorMessage": "Species tree must be an existing Newick file and cannot contain spaces",
+                "meta": ["species_tree"]
+            },
+            "blast_taxids": {
+                "type": ["string", "integer"],
+                "pattern": "^\\d+(,\\d+)*$",
+                "errorMessage": "BLAST taxids must be comma-separated NCBI taxids, without spaces",
+                "meta": ["blast_taxids"]
+            },
+            "blast_identity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "errorMessage": "BLAST identity must be an integer percentage between 0 and 100",
+                "meta": ["blast_identity"]
+            },
+            "blast_coverage": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "errorMessage": "BLAST coverage must be an integer percentage between 0 and 100",
+                "meta": ["blast_coverage"]
+            },
+            "blast_evalue": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "errorMessage": "BLAST e-value must be a positive number",
+                "meta": ["blast_evalue"]
+            },
+            "blast_hits": {
+                "type": "integer",
+                "minimum": 1,
+                "errorMessage": "BLAST hits must be a positive integer",
+                "meta": ["blast_hits"]
             }
         },
         "required": ["id", "fastafile"]

@@ -78,7 +78,7 @@ nextflow_pipeline {
         }
     }
 
-    test("-profile test without --species_tree - fails") {
+    test("-profile test without --species_tree or species_tree column - fails") {
 
         when {
             params {
@@ -89,7 +89,7 @@ nextflow_pipeline {
 
         then {
             assert workflow.failed
-            assert (workflow.stdout + workflow.stderr).join('\n').contains('Missing required parameter(s): species_tree')
+            assert (workflow.stdout + workflow.stderr).join('\n').contains('Gene TSTG1 has no species tree')
         }
     }
 

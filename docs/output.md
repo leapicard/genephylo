@@ -35,7 +35,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 
 </details>
 
-[BLAST+](https://blast.ncbi.nlm.nih.gov/) searches each seed sequence against the database with `blastn` (`--blast_type nt`) or `tblastn` (`--blast_type aa`), and `blastdbcmd` retrieves the full sequences of the hits.
+[BLAST+](https://blast.ncbi.nlm.nih.gov/) searches each seed sequence against the database with `blastn` (nucleotide seed) or `tblastn` (protein seed, detected from its letters), and `blastdbcmd` retrieves the full sequences of the hits.
 
 ### Initial sequences and gene tree
 

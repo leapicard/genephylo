@@ -5,15 +5,14 @@ nextflow_pipeline {
     tag "pipeline"
     tag "aa"
 
-    test("-profile test --blast_type aa") {
+    test("-profile test with protein seeds") {
 
         when {
             params {
                 outdir       = "$outputDir"
-                // protein queries: tblastn against the nucleotide database
+                // protein queries, detected from the seeds: tblastn against the nucleotide database
                 // params from the test profile are not visible here: give the full URL
                 input        = 'https://raw.githubusercontent.com/nf-core/test-datasets/genephylo/samplesheet/v1.0/test_samplesheet_aa.csv'
-                blast_type   = 'aa'
                 // the database is checked below: save it
                 save_blastdb = true
             }

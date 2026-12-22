@@ -28,10 +28,10 @@ TSTG1,TSTG1_nt.fasta
 TSTG2,TSTG2_nt.fasta
 ```
 
-| Column      | Description                                                                                                                                                                                                                 |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`        | Gene name, without spaces and unique in the samplesheet. It names all the output files of that gene.                                                                                                                        |
-| `fastafile` | FASTA file (`.fa`, `.fas` or `.fasta`) with the gene's seed sequence: a nucleotide coding sequence with `--blast_type nt` (searched with `blastn`), or a protein sequence with `--blast_type aa` (searched with `tblastn`). |
+| Column      | Description                                                                                                                                                                                                                                                                                                             |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`        | Gene name, without spaces and unique in the samplesheet. It names all the output files of that gene.                                                                                                                                                                                                                    |
+| `fastafile` | FASTA file (`.fa`, `.fas` or `.fasta`) with the gene's seed sequence: a nucleotide coding sequence (searched with `blastn`) or a protein sequence (searched with `tblastn`). The type is detected for each gene: a seed is nucleotide when at least 90% of its letters are A, C, G, T, U or N, so one run can mix both. |
 
 An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline.
 
@@ -47,7 +47,7 @@ An [example samplesheet](../assets/samplesheet.csv) has been provided with the p
 
 The database is not saved in the results folder by default, as a downloaded NCBI database can be very large. To keep it, for example to reuse it in later runs with `--blastdb_option current`, add `--save_blastdb`: the database is then saved in `<OUTDIR>/blast/BLASTDB/`, and the taxonomy files, when downloaded separately, in `<OUTDIR>/blast/taxdb/`.
 
-The search itself is tuned with `--blast_identity`, `--blast_coverage`, `--blast_evalue` and `--blast_hits`, and can be restricted to some taxa with `--blast_taxids`. `--blast_identity` only applies to `blastn` (`--blast_type nt`), as `tblastn` has no identity threshold. `--blast_taxids` also keeps the descendants of each taxid (e.g. `9443` for all primates). BLAST filters by taxid with NCBI's taxonomy file `taxonomy4blast.sqlite3`, which comes with `taxdb` and is used along with it. With `--blastdb_taxnames`, `taxdb` is not used: BLAST then ignores `--blast_taxids` and searches the whole database, unless the database folder holds `taxonomy4blast.sqlite3`. See the [parameter documentation](https://nf-co.re/genephylo/parameters) for details.
+The search itself is tuned with `--blast_identity`, `--blast_coverage`, `--blast_evalue` and `--blast_hits`, and can be restricted to some taxa with `--blast_taxids`. `--blast_identity` only applies to `blastn` (nucleotide seeds), as `tblastn` has no identity threshold. `--blast_taxids` also keeps the descendants of each taxid (e.g. `9443` for all primates). BLAST filters by taxid with NCBI's taxonomy file `taxonomy4blast.sqlite3`, which comes with `taxdb` and is used along with it. With `--blastdb_taxnames`, `taxdb` is not used: BLAST then ignores `--blast_taxids` and searches the whole database, unless the database folder holds `taxonomy4blast.sqlite3`. See the [parameter documentation](https://nf-co.re/genephylo/parameters) for details.
 
 ### Species names
 
@@ -86,7 +86,7 @@ With `--skip_missing_species`, these sequences are left out of the orthogroup. T
 
 TD2 keeps the open reading frames of at least `--min_orf_length` amino acids (90 by default): BLAST hits with no ORF that long are left out. Lower it for genes coding short proteins.
 
-`--genetic_code` gives the [NCBI genetic code](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi) of the sequences (1, the standard code, by default), e.g. `--genetic_code 2` for vertebrate mitochondrial genes. It is used at every step that reads codons: the tblastn search (`--blast_type aa`), the ORFs found by TD2, the translation for IsoSel and the MACSE alignment. Codes 15, 32 and 33 are not supported.
+`--genetic_code` gives the [NCBI genetic code](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi) of the sequences (1, the standard code, by default), e.g. `--genetic_code 2` for vertebrate mitochondrial genes. It is used at every step that reads codons: the tblastn search (protein seeds), the ORFs found by TD2, the translation for IsoSel and the MACSE alignment. Codes 15, 32 and 33 are not supported.
 
 ## Orthogroup and isoform selection
 

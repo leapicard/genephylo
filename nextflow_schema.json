@@ -106,12 +106,6 @@
             "description": "Options of the BLAST search for homologs of each seed sequence.",
             "default": "",
             "properties": {
-                "blast_type": {
-                    "type": "string",
-                    "default": "nt",
-                    "enum": ["aa", "nt"],
-                    "description": "Type of the seed sequences: `nt` for nucleotide coding sequences (searched with blastn), `aa` for proteins (searched with tblastn)."
-                },
                 "blast_coverage": {
                     "type": "integer",
                     "default": 50,
@@ -122,7 +116,7 @@
                 "blast_identity": {
                     "type": "integer",
                     "default": 50,
-                    "description": "Minimum percentage identity of the hits (`-perc_identity`). Only used with `--blast_type nt`: tblastn has no such option.",
+                    "description": "Minimum percentage identity of the hits (`-perc_identity`). Only used for nucleotide seeds (blastn): tblastn has no such option.",
                     "minimum": 0,
                     "maximum": 100
                 },
@@ -145,7 +139,7 @@
                     "help_text": "BLAST filters by taxid with NCBI's taxonomy file `taxonomy4blast.sqlite3`, which comes with `taxdb` (`taxdb.tar.gz`) and is used along with it. With `--blastdb_taxnames`, `taxdb` is not used: BLAST then ignores `--blast_taxids` and searches the whole database, unless the database folder holds `taxonomy4blast.sqlite3`."
                 }
             },
-            "required": ["blast_type", "blast_coverage", "blast_identity", "blast_evalue", "blast_hits"],
+            "required": ["blast_coverage", "blast_identity", "blast_evalue", "blast_hits"],
             "fa_icon": "fas fa-align-left"
         },
         "cds_options": {
@@ -159,7 +153,7 @@
                     "default": 1,
                     "enum": [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 16, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
                     "description": "NCBI genetic code used to find, translate and align the coding sequences, e.g. `2` for the vertebrate mitochondrial code.",
-                    "help_text": "Used by tblastn to translate the database (`-db_gencode`, with `--blast_type aa`), TD2 to find the ORFs (`--genetic-code`), SeqKit to translate the orthogroup for IsoSel (`--transl-table`) and MACSE to align codons (`-gc_def`). The list of codes is on [NCBI's genetic codes page](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi); codes 15, 32 and 33 are not available, as SeqKit or TD2 does not support them.",
+                    "help_text": "Used by tblastn to translate the database (`-db_gencode`, for protein seeds), TD2 to find the ORFs (`--genetic-code`), SeqKit to translate the orthogroup for IsoSel (`--transl-table`) and MACSE to align codons (`-gc_def`). The list of codes is on [NCBI's genetic codes page](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi); codes 15, 32 and 33 are not available, as SeqKit or TD2 does not support them.",
                     "fa_icon": "fas fa-table"
                 },
                 "min_orf_length": {

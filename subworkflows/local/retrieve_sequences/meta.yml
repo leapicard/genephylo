@@ -21,7 +21,8 @@ input:
   - ch_fasta:
       type: file
       description: |
-        Channel containing the query sequences
+        Channel containing the query sequences, with meta.seq_type 'nt'
+        (searched with blastn) or 'aa' (searched with tblastn)
         Structure: [ val(meta), path(fasta) ]
       pattern: "*.{fa,fasta,fas}"
   - ch_blastdb:
@@ -36,14 +37,6 @@ input:
         taxdb.btd and taxdb.bti, or an empty list when the species names do not
         come from taxdb
         Structure: [ path(taxdb) ] or []
-  - val_blast_type:
-      type: string
-      description: |
-        Type of the query sequences: 'nt' to search with blastn, 'aa' to search
-        with tblastn.
-      enum:
-        - nt
-        - aa
   - val_blast_taxids:
       type: string
       description: |
